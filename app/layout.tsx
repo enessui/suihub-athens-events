@@ -1,14 +1,15 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Geist } from 'next/font/google'
+import Script from 'next/script'
 import { Toaster } from '@/components/ui/sonner'
 import { SiteFooter } from '@/components/site-footer'
+import { ENTERED_SCRIPT } from '@/lib/hub-entrance'
 import './globals.css'
 
-// Brand guideline: TWK Everett / ABC Camera are licensed — Inter is the
-// approved fallback typeface for headlines and body copy.
-const inter = Inter({
-  variable: '--font-inter',
+// Site typeface: Geist for headlines and body copy.
+const geist = Geist({
+  variable: '--font-geist',
   subsets: ['latin'],
 })
 
@@ -35,9 +36,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`light ${inter.variable} bg-background`}
+      suppressHydrationWarning
+      className={`light ${geist.variable} bg-background`}
     >
       <body className="font-sans antialiased">
+        <Script id="hub-entered" strategy="beforeInteractive">{ENTERED_SCRIPT}</Script>
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-white" />
         <div className="relative z-10">
           {children}

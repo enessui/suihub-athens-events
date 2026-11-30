@@ -8,6 +8,7 @@ import { DEFAULT_ABOUT } from '@/lib/about'
 import { FollowOnX } from '@/components/social/follow-on-x'
 import { qrSvg } from '@/lib/qr'
 import { X_URL } from '@/lib/social'
+import { HubEntrance } from '@/components/hub-entrance'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,6 +29,7 @@ export default async function AboutPage() {
 
   return (
     <main className="min-h-svh">
+      <HubEntrance />
       <SiteHeader pathname="/" />
       <AboutClient content={content} isAdmin={isAdmin} memberCount={memberCount} />
       <div className="mx-auto max-w-6xl px-4 pb-12 md:px-6 md:pb-16">
