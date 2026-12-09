@@ -17,6 +17,7 @@ export const DEFAULT_ABOUT: AboutContent = {
     { value: '80+', label: 'Events hosted' },
     { value: '3,000+', label: 'Attendees' },
     { value: '3,200+', label: 'Hours of coworking' },
+    { value: '40+', label: 'Communities Hosted' },
   ],
   unique: [
     {

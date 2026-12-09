@@ -139,9 +139,14 @@ export function AboutClient({
               {d.stats.map((s, i) => (
                 <li key={i} className="flex items-baseline justify-between gap-6 border-t border-foreground/[0.07] px-4 py-4">
                   {editing ? (
-                    <div className="flex w-full flex-col gap-1.5">
-                      <Input className="text-lg font-bold" value={draft.stats[i]?.value ?? ''} onChange={(e) => set('stats', draft.stats.map((x, j) => j === i ? { ...x, value: e.target.value } : x))} />
-                      <Input className="text-xs" value={draft.stats[i]?.label ?? ''} onChange={(e) => set('stats', draft.stats.map((x, j) => j === i ? { ...x, label: e.target.value } : x))} />
+                    <div className="flex w-full items-start gap-2">
+                      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <Input className="text-lg font-bold" aria-label="Figure" value={draft.stats[i]?.value ?? ''} onChange={(e) => set('stats', draft.stats.map((x, j) => j === i ? { ...x, value: e.target.value } : x))} />
+                        <Input className="text-xs" aria-label="Label" value={draft.stats[i]?.label ?? ''} onChange={(e) => set('stats', draft.stats.map((x, j) => j === i ? { ...x, label: e.target.value } : x))} />
+                      </div>
+                      <Button variant="ghost" size="icon" aria-label="Remove this figure" onClick={() => set('stats', draft.stats.filter((_, j) => j !== i))}>
+                        <Trash2 className="size-4" />
+                      </Button>
                     </div>
                   ) : (
                     <>
@@ -152,6 +157,11 @@ export function AboutClient({
                 </li>
               ))}
             </ul>
+            {editing && (
+              <Button variant="ghost" size="sm" className="mx-4 mb-2 mt-1" onClick={() => set('stats', [...draft.stats, { value: '', label: '' }])}>
+                <Plus className="size-4" /> Add a figure
+              </Button>
+            )}
           </div>
         </div>
       </section>
