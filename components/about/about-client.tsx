@@ -134,7 +134,7 @@ export function AboutClient({
 
           {/* The journey so far, counted up on every load */}
           <div className="dusk-glass min-w-0 p-2 sm:p-3">
-            <p className="px-4 pb-3 pt-3 text-sm font-medium text-(--color-ink-2)">SuiHub Athens Journey</p>
+            <p className="px-4 pb-3 pt-3 text-base font-bold text-primary">SuiHub Athens Journey</p>
             <ul>
               {d.stats.map((s, i) => (
                 <li key={i} className="flex items-baseline justify-between gap-6 border-t border-foreground/[0.07] px-4 py-4">
