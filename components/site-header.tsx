@@ -32,20 +32,21 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
   return (
     <>
       <header className="relative border-b border-border bg-card">
-        <div className="mx-auto flex h-16 max-w-6xl md:h-[4.5rem] items-center justify-between gap-4 px-4 md:px-6">
+        <div className="mx-auto flex h-[4.5rem] max-w-6xl md:h-20 items-center justify-between gap-4 px-4 md:px-6">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center">
               <Image
-                src="/SuiHub_Symbol_Cloud.png"
+                src="/suihub-wordmark.png"
                 alt="SuiHub"
-                width={116}
-                height={36}
+                width={620}
+                height={200}
                 priority
-                className="brand-mark block object-contain"
+                sizes="140px"
+                className="brand-mark block h-9 w-auto md:h-11"
               />
             </Link>
-            <span className="hidden xl:flex items-center whitespace-nowrap text-sm font-medium text-foreground leading-none">
-              The home for builders. Powered by <span className="text-primary ml-1">Sui</span>.
+            <span className="hidden lg:flex items-center whitespace-nowrap text-sm font-medium text-foreground leading-none">
+              Powered by <span className="text-primary ml-1">Sui</span>
             </span>
           </div>
           <div className="flex items-center gap-1 md:hidden">
