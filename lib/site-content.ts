@@ -5,6 +5,7 @@ import { SITE_CONTENT_TAG, EVENTS_TAG, GALLERY_TAG, MEETING_TAG } from '@/lib/ca
 import type { EventRow } from '@/lib/events'
 import { DEFAULT_ANNOUNCEMENT, type AnnouncementContent } from '@/lib/announcement'
 import { DEFAULT_ABOUT, type AboutContent } from '@/lib/about'
+import { BLOCK_EMAIL, DEFAULT_MEETING_ROOM_SETTINGS, type MeetingRoomSettings } from '@/lib/meeting-room'
 import { DEFAULT_COWORKING, type CoworkingContent } from '@/lib/coworking'
 import { DEFAULT_GUIDELINES, type GuidelinesContent } from '@/lib/guidelines'
 import { DEFAULT_ORIGINS, normalizeOrigins, type OriginsContent } from '@/lib/coworker-origins'
@@ -168,12 +169,27 @@ export const getPublicMeetingBookingsCached = unstable_cache(
   async (date: string) => {
     const { data } = await createAdminClient()
       .from('meeting_room_bookings')
-      .select('id, date, start_minute, end_minute, status, created_at')
+      .select('id, date, start_minute, end_minute, status, email, created_at')
       .eq('date', date)
       .in('status', ['pending', 'approved'])
       .order('start_minute', { ascending: true })
-    return (data ?? []).map((b) => ({ ...b, name: '', email: '', topic: null }))
+    return (data ?? []).map((b) => ({ ...b, blocked: b.email === BLOCK_EMAIL, name: '', email: '', topic: null }))
   },
   ['meeting-room:public-bookings'],
   { tags: [MEETING_TAG], revalidate: 30 },
+)
+
+/** Whether The Launchpad takes bookings at all (the admin switch). */
+export const getMeetingRoomSettingsCached = unstable_cache(
+  async (): Promise<MeetingRoomSettings> => {
+    const value = await readSetting('meeting_room')
+    if (!value) return DEFAULT_MEETING_ROOM_SETTINGS
+    try {
+      return { ...DEFAULT_MEETING_ROOM_SETTINGS, ...(JSON.parse(value as string) as Partial<MeetingRoomSettings>) }
+    } catch {
+      return DEFAULT_MEETING_ROOM_SETTINGS
+    }
+  },
+  ['site-content:meeting-room'],
+  { tags: [SITE_CONTENT_TAG], revalidate: TTL },
 )

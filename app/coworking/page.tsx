@@ -11,8 +11,8 @@ import { PageHero, PaneRow } from '@/components/page-hero'
 import { FindUs } from '@/components/find-us'
 import { MeetingRoomBooker } from '@/components/meeting-room/meeting-room-booker'
 import { getMeetingBookings } from '@/app/meeting-room/actions'
-import { firstBookableDate, type MeetingBooking } from '@/lib/meeting-room'
-import { getCoworkingCached, getMemberCountCached, getEventsCached, getOriginsCached } from '@/lib/site-content'
+import { DEFAULT_MEETING_ROOM_SETTINGS, firstBookableDate, type MeetingBooking } from '@/lib/meeting-room'
+import { getCoworkingCached, getMemberCountCached, getEventsCached, getOriginsCached, getMeetingRoomSettingsCached } from '@/lib/site-content'
 import { DEFAULT_COWORKING } from '@/lib/coworking'
 import { DEFAULT_ORIGINS } from '@/lib/coworker-origins'
 import { getEffectiveIsAdmin } from '@/lib/preview-mode'
@@ -50,13 +50,14 @@ export default async function CoworkingPage({ searchParams }: Props) {
 
   // Each tab loads only its own data.
   const lounge = space === 'lounge'
-  const [content, trueAdmin, memberCount, events, origins, bookings] = await Promise.all([
+  const [content, trueAdmin, memberCount, events, origins, bookings, roomSettings] = await Promise.all([
     lounge ? safe(getCoworkingCached, DEFAULT_COWORKING) : DEFAULT_COWORKING,
     isAdminSafe(),
     lounge ? safe(getMemberCountCached, 0) : 0,
     lounge ? safe(getEventsCached, [] as EventRow[]) : ([] as EventRow[]),
     lounge ? safe(getOriginsCached, DEFAULT_ORIGINS) : DEFAULT_ORIGINS,
     lounge ? ([] as MeetingBooking[]) : safe(() => getMeetingBookings(bookingDate), [] as MeetingBooking[]),
+    lounge ? DEFAULT_MEETING_ROOM_SETTINGS : safe(getMeetingRoomSettingsCached, DEFAULT_MEETING_ROOM_SETTINGS),
   ])
 
   const isAdmin = await getEffectiveIsAdmin(trueAdmin)
@@ -145,7 +146,7 @@ export default async function CoworkingPage({ searchParams }: Props) {
 
         {space === 'launchpad' ? (
           <div className="max-w-4xl">
-            <MeetingRoomBooker initialDate={bookingDate} initialBookings={bookings} isAdmin={isAdmin} />
+            <MeetingRoomBooker initialDate={bookingDate} initialBookings={bookings} isAdmin={isAdmin} open={roomSettings.open} />
           </div>
         ) : (
           <>

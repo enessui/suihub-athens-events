@@ -24,7 +24,20 @@ export type MeetingBooking = {
   email: string
   topic: string | null
   created_at: string
+  /** An admin block (the room is unavailable), not a request from a person. */
+  blocked?: boolean
 }
+
+/**
+ * Admin blocks are stored as approved bookings under this placeholder address
+ * (.invalid never receives mail), so no other table or schema change is needed.
+ */
+export const BLOCK_EMAIL = 'unavailable@suihub.invalid'
+export const BLOCK_NAME = 'Unavailable'
+
+/** The room-wide switch, kept in site_settings under "meeting_room". */
+export type MeetingRoomSettings = { open: boolean }
+export const DEFAULT_MEETING_ROOM_SETTINGS: MeetingRoomSettings = { open: true }
 
 export function formatMinute(m: number): string {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`

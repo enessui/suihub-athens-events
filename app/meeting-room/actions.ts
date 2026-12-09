@@ -1,8 +1,8 @@
 'use server'
 
 import { revalidatePath, updateTag } from 'next/cache'
-import { MEETING_TAG } from '@/lib/cache-tags'
-import { getPublicMeetingBookingsCached } from '@/lib/site-content'
+import { MEETING_TAG, SITE_CONTENT_TAG } from '@/lib/cache-tags'
+import { getMeetingRoomSettingsCached, getPublicMeetingBookingsCached } from '@/lib/site-content'
 import { isAdminSafe } from '@/lib/supabase/safe'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -27,6 +27,8 @@ import {
   formatRange,
   isWeekend,
   athensNow,
+  BLOCK_EMAIL,
+  BLOCK_NAME,
   type MeetingBooking,
 } from '@/lib/meeting-room'
 
@@ -64,9 +66,62 @@ export async function getMeetingBookings(date: string): Promise<MeetingBooking[]
     .in('status', ['pending', 'approved'])
     .order('start_minute', { ascending: true })
   // Admins see who booked; re-checked against the database before PII is sent
-  const rows = (data ?? []) as MeetingBooking[]
+  const rows = ((data ?? []) as MeetingBooking[]).map((b) => ({ ...b, blocked: b.email === BLOCK_EMAIL }))
   if (await callerIsAdmin()) return rows
   return rows.map((b) => ({ ...b, name: '', email: '', topic: null }))
+}
+
+/**
+ * Admin: make the room unavailable for a time (or a whole day). Stored as an
+ * approved booking under BLOCK_EMAIL; removing it frees the time again.
+ */
+export async function blockMeetingRoom(input: {
+  date: string
+  start: number
+  end: number
+}): Promise<{ error?: string }> {
+  if (!(await callerIsAdmin())) return { error: 'Not authorized' }
+  const { date, start, end } = input
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: 'Invalid date.' }
+  if (date < athensNow().date) return { error: 'That date has passed.' }
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < ROOM_OPEN || end > ROOM_CLOSE || end <= start) {
+    return { error: 'That time is outside opening hours.' }
+  }
+
+  const admin = createAdminClient()
+  const { error } = await admin.from('meeting_room_bookings').insert({
+    date,
+    start_minute: start,
+    end_minute: end,
+    status: 'approved',
+    decided_at: new Date().toISOString(),
+    name: BLOCK_NAME,
+    email: BLOCK_EMAIL,
+    topic: null,
+  })
+  if (error) {
+    if (error.code === '23P01') {
+      return { error: 'Part of that time is already booked or requested. Decline or cancel those first.' }
+    }
+    return { error: error.message }
+  }
+
+  revalidateRoom()
+  return {}
+}
+
+/** Admin: switch Launchpad bookings on or off for everyone. */
+export async function setMeetingRoomOpen(open: boolean): Promise<{ error?: string }> {
+  if (!(await callerIsAdmin())) return { error: 'Not authorized' }
+  const admin = createAdminClient()
+  const { error } = await admin
+    .from('site_settings')
+    .upsert({ key: 'meeting_room', value: JSON.stringify({ open: !!open }) }, { onConflict: 'key' })
+  if (error) return { error: error.message }
+
+  updateTag(SITE_CONTENT_TAG)
+  revalidateRoom()
+  return {}
 }
 
 /** Admin: every pending request from today on, soonest first. */
@@ -107,6 +162,9 @@ export async function requestMeetingRoom(input: {
   if (start < earliestStart(date)) return { error: 'That time has already passed.' }
   if (!name) return { error: 'Please enter your name.' }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'Please enter a valid email.' }
+  if (!(await getMeetingRoomSettingsCached()).open) {
+    return { error: 'The Launchpad isn’t taking bookings right now.' }
+  }
   if (!(await verifyTurnstile(input.captchaToken))) {
     return { error: 'Captcha verification failed. Please try again.' }
   }

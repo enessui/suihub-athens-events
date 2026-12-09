@@ -4,7 +4,8 @@ import { SiteHeader } from '@/components/site-header'
 import { PageHero } from '@/components/page-hero'
 import { MeetingRoomBooker } from '@/components/meeting-room/meeting-room-booker'
 import { getMeetingBookings } from './actions'
-import { firstBookableDate, type MeetingBooking } from '@/lib/meeting-room'
+import { DEFAULT_MEETING_ROOM_SETTINGS, firstBookableDate, type MeetingBooking } from '@/lib/meeting-room'
+import { getMeetingRoomSettingsCached } from '@/lib/site-content'
 import { getEffectiveIsAdmin } from '@/lib/preview-mode'
 import { safe, isAdminSafe } from '@/lib/supabase/safe'
 
@@ -17,9 +18,10 @@ export const metadata = {
 
 export default async function MeetingRoomPage() {
   const date = firstBookableDate()
-  const [bookings, trueAdmin] = await Promise.all([
+  const [bookings, trueAdmin, roomSettings] = await Promise.all([
     safe(() => getMeetingBookings(date), [] as MeetingBooking[]),
     isAdminSafe(),
+    safe(getMeetingRoomSettingsCached, DEFAULT_MEETING_ROOM_SETTINGS),
   ])
 
   const isAdmin = await getEffectiveIsAdmin(trueAdmin)
@@ -41,7 +43,7 @@ export default async function MeetingRoomPage() {
           Back to events
         </Link>
         <div className="max-w-4xl">
-          <MeetingRoomBooker initialDate={date} initialBookings={bookings} isAdmin={isAdmin} />
+          <MeetingRoomBooker initialDate={date} initialBookings={bookings} isAdmin={isAdmin} open={roomSettings.open} />
         </div>
       </div>
     </main>

@@ -22,6 +22,8 @@ import {
   requestMeetingRoom,
   decideMeetingRequest,
   cancelMeetingBooking,
+  blockMeetingRoom,
+  setMeetingRoomOpen,
 } from '@/app/meeting-room/actions'
 import {
   ROOM_OPEN,
@@ -48,12 +50,16 @@ export function MeetingRoomBooker({
   initialDate,
   initialBookings,
   isAdmin,
+  open: initialOpen = true,
 }: {
   /** First bookable date; also the earliest the calendar allows. */
   initialDate: string
   initialBookings: MeetingBooking[]
   isAdmin: boolean
+  /** The admin switch: false means the room takes no bookings at all. */
+  open?: boolean
 }) {
+  const [open, setOpen] = useState(initialOpen)
   const [date, setDate] = useState(initialDate)
   const [bookings, setBookings] = useState(initialBookings)
   const [loading, setLoading] = useState(false)
@@ -144,13 +150,68 @@ export function MeetingRoomBooker({
     startTransition(async () => {
       const result = await cancelMeetingBooking(b.id)
       if (result?.error) toast.error(result.error)
-      else toast.success('Booking removed')
+      else toast.success(b.blocked ? 'Time unblocked' : 'Booking removed')
       await refresh()
     })
   }
 
+  // Admin: make a time, or the whole day, unavailable
+  function block(from: number, to: number) {
+    startTransition(async () => {
+      const result = await blockMeetingRoom({ date, start: from, end: to })
+      if (result?.error) toast.error(result.error)
+      else toast.success(`${formatRange(from, to)} is now unavailable`)
+      await refresh()
+    })
+  }
+
+  // Admin: switch bookings on or off for everyone
+  function toggleOpen() {
+    const next = !open
+    startTransition(async () => {
+      const result = await setMeetingRoomOpen(next)
+      if (result?.error) {
+        toast.error(result.error)
+        return
+      }
+      setOpen(next)
+      toast.success(next ? 'Launchpad bookings are on' : 'Launchpad bookings are off')
+    })
+  }
+
+  // Visitors see a note instead of the booker while bookings are off
+  if (!open && !isAdmin) {
+    return (
+      <div className="rounded-[var(--radius-card)] bg-(--color-paper-2) px-6 py-8">
+        <p className="text-lg font-medium text-foreground">The Launchpad isn&apos;t taking bookings right now.</p>
+        <p className="mt-2 text-[0.9375rem] text-(--color-ink-2)">Please check back soon, or ask the team at reception.</p>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-8">
+      {isAdmin && (
+        <div
+          className={cn(
+            'flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 py-3',
+            open ? 'bg-(--color-paper-2)' : 'bg-(--color-error)/10',
+          )}
+        >
+          <p className="text-sm">
+            <span className="font-semibold">{open ? 'Bookings are on.' : 'Bookings are off.'}</span>{' '}
+            <span className="text-muted-foreground">
+              {open
+                ? 'Coworkers can request The Launchpad. Only you see this.'
+                : 'Visitors see a note instead of the booker. Only you see this.'}
+            </span>
+          </p>
+          <Button size="sm" variant={open ? 'outline' : 'default'} onClick={toggleOpen} disabled={isPending}>
+            {open ? 'Turn bookings off' : 'Turn bookings on'}
+          </Button>
+        </div>
+      )}
+
       <div className="grid gap-8 md:grid-cols-[18rem_1fr]">
         <WeekdayCalendar value={date} onChange={setDate} minDate={initialDate} />
 
@@ -175,12 +236,14 @@ export function MeetingRoomBooker({
                   key={b.id}
                   className={cn(
                     'absolute inset-y-0 border-x',
-                    b.status === 'approved'
+                    b.blocked
+                      ? 'border-muted-foreground/40 bg-[repeating-linear-gradient(45deg,color-mix(in_oklab,var(--color-ink-2)_22%,transparent)_0_4px,color-mix(in_oklab,var(--color-ink-2)_8%,transparent)_4px_8px)]'
+                      : b.status === 'approved'
                       ? 'border-(--color-error)/40 bg-(--color-error)/15'
                       : 'border-(--color-accent-2)/50 bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--color-accent-2)_18%,transparent)_0_6px,color-mix(in_oklab,var(--color-accent-2)_6%,transparent)_6px_12px)]',
                   )}
                   style={{ left: leftPct(b.start_minute), width: widthPct(b.end_minute - b.start_minute) }}
-                  title={`${formatRange(b.start_minute, b.end_minute)} · ${b.status === 'approved' ? 'Booked' : 'Awaiting approval'}`}
+                  title={`${formatRange(b.start_minute, b.end_minute)} · ${statusLabel(b)}`}
                 />
               ))}
               {chosenStart !== null && chosenEnd !== null && (
@@ -210,6 +273,9 @@ export function MeetingRoomBooker({
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-sm border border-(--color-accent-2)/50 bg-(--color-accent-2)/20" /> Awaiting approval
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="size-2.5 rounded-sm border border-muted-foreground/40 bg-muted-foreground/25" /> Unavailable
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-sm border-2 border-primary bg-primary/20" /> Your pick
@@ -263,11 +329,28 @@ export function MeetingRoomBooker({
                   </span>
                   <span className="text-muted-foreground"> · needs admin approval</span>
                 </p>
-                <Button onClick={openRequest} disabled={chosenStart === null || loading}>
+                <Button onClick={openRequest} disabled={chosenStart === null || loading || !open}>
                   Request booking
                 </Button>
               </div>
             </>
+          )}
+
+          {isAdmin && (
+            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+              <span className="mr-1 text-sm text-muted-foreground">Make unavailable:</span>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isPending || loading || chosenStart === null || chosenEnd === null}
+                onClick={() => chosenStart !== null && chosenEnd !== null && block(chosenStart, chosenEnd)}
+              >
+                {chosenStart !== null && chosenEnd !== null ? `Block ${formatRange(chosenStart, chosenEnd)}` : 'Block this time'}
+              </Button>
+              <Button size="sm" variant="outline" disabled={isPending || loading} onClick={() => block(ROOM_OPEN, ROOM_CLOSE)}>
+                Block the whole day
+              </Button>
+            </div>
           )}
         </div>
       </div>
@@ -285,12 +368,14 @@ export function MeetingRoomBooker({
                   <span
                     className={cn(
                       'ml-2 rounded-full px-2 py-0.5 text-xs font-medium',
-                      b.status === 'approved' ? 'bg-(--color-error)/10 text-(--color-error)' : 'bg-(--color-accent-2)/15 text-(--color-accent-2)',
+                      b.blocked
+                        ? 'bg-muted-foreground/15 text-muted-foreground'
+                        : b.status === 'approved' ? 'bg-(--color-error)/10 text-(--color-error)' : 'bg-(--color-accent-2)/15 text-(--color-accent-2)',
                     )}
                   >
-                    {b.status === 'approved' ? 'Booked' : 'Awaiting approval'}
+                    {statusLabel(b)}
                   </span>
-                  {isAdmin && (
+                  {isAdmin && !b.blocked && (
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                       {b.name} ({b.email}){b.topic ? ` · ${b.topic}` : ''}
                     </span>
@@ -309,7 +394,7 @@ export function MeetingRoomBooker({
                       </>
                     ) : (
                       <Button size="sm" variant="ghost" className="text-destructive" onClick={() => cancel(b)} disabled={isPending}>
-                        Cancel
+                        {b.blocked ? 'Unblock' : 'Cancel'}
                       </Button>
                     )}
                   </span>
@@ -377,4 +462,9 @@ export function MeetingRoomBooker({
       </Dialog>
     </div>
   )
+}
+
+function statusLabel(b: MeetingBooking) {
+  if (b.blocked) return 'Unavailable'
+  return b.status === 'approved' ? 'Booked' : 'Awaiting approval'
 }
