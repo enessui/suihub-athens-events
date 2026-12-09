@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import Link from 'next/link'
 import { Menu, X } from 'lucide-react'
@@ -15,6 +16,9 @@ const LINKS = [
 ]
 
 export function MobileNav() {
+  const pathname = usePathname()
+  const isCurrent = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
   const [open, setOpen] = useState(false)
 
   return (
@@ -42,7 +46,12 @@ export function MobileNav() {
                   key={href}
                   href={href}
                   onClick={() => setOpen(false)}
-                  className="rounded-lg px-3 py-3.5 text-xl font-medium text-foreground/85 hover:bg-accent hover:text-foreground"
+                  aria-current={isCurrent(href) ? 'page' : undefined}
+                  className={`rounded-lg px-3 py-3.5 text-xl font-medium hover:text-foreground ${
+                    isCurrent(href)
+                      ? 'bg-foreground/[0.06] text-foreground'
+                      : 'text-foreground/85 hover:bg-foreground/[0.06]'
+                  }`}
                 >
                   {label}
                 </Link>

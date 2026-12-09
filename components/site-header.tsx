@@ -16,6 +16,15 @@ import { DEFAULT_ANNOUNCEMENT } from '@/lib/announcement'
 import { cn } from '@/lib/utils'
 
 // Menu items in the top bar: large enough to read and tap at a glance.
+// The page you are on wears the grey pill
+const NAV_LINKS = [
+  { href: '/reserve', label: 'Visit us' },
+  { href: '/events', label: 'Events' },
+  { href: '/coworking', label: 'Coworking' },
+  { href: '/guidelines', label: 'Guidelines' },
+  { href: '/gallery', label: 'Gallery' },
+]
+
 const NAV_BUTTON = 'h-10 rounded-lg px-3 text-[15px] font-semibold lg:px-4 lg:text-base'
 
 export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
@@ -54,45 +63,26 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
           </div>
           <div className="hidden md:flex items-center gap-1.5 lg:gap-2">
             <RequestEventButton className={cn(NAV_BUTTON, 'rounded-full')} />
-            <Button
-              render={<Link href="/reserve" />}
-              nativeButton={false}
-              className={cn(NAV_BUTTON, 'rounded-full bg-foreground/[0.06] text-foreground hover:bg-foreground/10')}
-            >
-              Visit us
-            </Button>
-            <Button
-              render={<Link href="/events" />}
-              nativeButton={false}
-              variant="ghost"
-              className={cn(NAV_BUTTON, 'text-foreground/80 hover:text-foreground hover:bg-accent')}
-            >
-              Events
-            </Button>
-            <Button
-              render={<Link href="/coworking" />}
-              nativeButton={false}
-              variant="ghost"
-              className={cn(NAV_BUTTON, 'text-foreground/80 hover:text-foreground hover:bg-accent')}
-            >
-              Coworking
-            </Button>
-            <Button
-              render={<Link href="/guidelines" />}
-              nativeButton={false}
-              variant="ghost"
-              className={cn(NAV_BUTTON, 'text-foreground/80 hover:text-foreground hover:bg-accent')}
-            >
-              Guidelines
-            </Button>
-            <Button
-              render={<Link href="/gallery" />}
-              nativeButton={false}
-              variant="ghost"
-              className={cn(NAV_BUTTON, 'text-foreground/80 hover:text-foreground hover:bg-accent')}
-            >
-              Gallery
-            </Button>
+            {NAV_LINKS.map(({ href, label }) => {
+              const current = pathname === href || pathname.startsWith(`${href}/`)
+              return (
+                <Button
+                  key={href}
+                  render={<Link href={href} aria-current={current ? 'page' : undefined} />}
+                  nativeButton={false}
+                  variant="ghost"
+                  className={cn(
+                    NAV_BUTTON,
+                    'rounded-full',
+                    current
+                      ? 'bg-foreground/[0.06] text-foreground hover:bg-foreground/10'
+                      : 'text-foreground/80 hover:bg-foreground/[0.06] hover:text-foreground',
+                  )}
+                >
+                  {label}
+                </Button>
+              )
+            })}
             {isAdmin && (
               <form action={enablePreviewMode.bind(null, pathname)}>
                 <Button type="submit" variant="ghost" className={cn(NAV_BUTTON, 'text-muted-foreground hover:text-foreground hover:bg-accent')}>
