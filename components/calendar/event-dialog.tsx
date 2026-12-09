@@ -8,10 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
-  categoryStyle,
   formatEventDate,
   formatEventTime,
   isInviteOnly,
@@ -50,12 +48,6 @@ export function EventDialog({
             ) : null}
             <div className="flex flex-col gap-4 p-6">
               <DialogHeader className="gap-2 pr-8 text-left">
-                <Badge
-                  variant="outline"
-                  className={`w-fit ${categoryStyle(event.category)}`}
-                >
-                  {event.category}
-                </Badge>
                 <DialogTitle className="text-balance text-2xl">
                   {event.title}
                 </DialogTitle>

@@ -4,7 +4,6 @@ import { useMemo, useRef, useState, useTransition, useEffect, useCallback } from
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import {
   Dialog,
   DialogContent,
@@ -17,14 +16,7 @@ import { EventDialog } from './event-dialog'
 import { EventFormDialog } from '@/components/admin/event-form-dialog'
 import { RequestEventDialog } from './request-event-dialog'
 import { deleteEvent } from '@/app/admin/actions'
-import {
-  categoryStyle,
-  dayKey,
-  eventDayKey,
-  EVENT_CATEGORIES,
-  formatEventTime,
-  type EventRow,
-} from '@/lib/events'
+import { dayKey, eventDayKey, formatEventTime, type EventRow } from '@/lib/events'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -66,7 +58,6 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
   /** YYYY-MM-DD a visitor picked with a day's "+", which opens the request form on it. */
   const [requestDate, setRequestDate] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<EventRow | null>(null)
-  const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [view, setView] = useState<'month' | 'week'>('month')
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -149,13 +140,9 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
         const first = days[0]
         const last = days[6]
         const sameMonth = first.getMonth() === last.getMonth()
-        const l = first.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-        const r = last.toLocaleDateString('en-US', {
-          month: sameMonth ? undefined : 'short',
-          day: 'numeric',
-          year: 'numeric',
-        })
-        return `${l} – ${r}`
+        const mon = (d: Date) => d.toLocaleDateString('en-US', { month: 'short' })
+        // Built by hand: a day and year without a month formats oddly in some browsers
+        return `${mon(first)} ${first.getDate()} – ${sameMonth ? '' : `${mon(last)} `}${last.getDate()}, ${last.getFullYear()}`
       })()
     : cursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
@@ -167,6 +154,19 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
     : events.filter((e) =>
         eventDayKey(e.start_time).startsWith(`${year}-${String(month + 1).padStart(2, '0')}`),
       ).length
+
+  // Week view opens on this week when the month on show is this month,
+  // otherwise on the month's first week; month view opens on the week's month.
+  function switchView(v: 'month' | 'week') {
+    if (v === view) return
+    if (v === 'week') {
+      const thisMonth = cursor.getFullYear() === today.getFullYear() && cursor.getMonth() === today.getMonth()
+      setCursor(thisMonth ? new Date(today.getFullYear(), today.getMonth(), today.getDate()) : cursor)
+    } else {
+      setCursor(new Date(cursor.getFullYear(), cursor.getMonth(), 1))
+    }
+    setView(v)
+  }
 
   function goPrev() {
     setCursor((c) =>
@@ -214,7 +214,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
                 key={v}
                 type="button"
                 aria-pressed={view === v}
-                onClick={() => setView(v)}
+                onClick={() => switchView(v)}
                 className={`-mb-px flex items-center gap-2 border-b-2 text-[0.9375rem] font-medium transition-colors ${
                   view === v ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
                 }`}
@@ -257,36 +257,16 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-sm text-muted-foreground">Show</span>
-        {EVENT_CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
-            aria-pressed={activeCategory === cat}
-            className={`inline-flex min-h-8 items-center rounded-full border px-3.5 text-[0.8125rem] font-medium transition-[opacity,box-shadow] ${categoryStyle(cat)} ${
-              activeCategory && activeCategory !== cat
-                ? 'opacity-30 hover:opacity-60'
-                : activeCategory === cat
-                  ? 'ring-2 ring-foreground/70 ring-offset-2 ring-offset-background'
-                  : ''
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-        {activeCategory && (
-          <button
-            type="button"
-            onClick={() => setActiveCategory(null)}
-            className="inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-[0.8125rem] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-          >
-            Clear filter
-          </button>
-        )}
-      </div>
-
+      {isWeek ? (
+        <WeekList
+          days={days}
+          eventsByDay={eventsByDay}
+          todayKey={todayKey}
+          isAdmin={isAdmin}
+          onOpen={setSelected}
+          onAdd={(key) => (isAdmin ? addEventOn(key) : setRequestDate(key))}
+        />
+      ) : (
       <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-(--color-paper-2)/40">
         <div className="grid grid-cols-7 border-b border-border">
           {WEEKDAYS.map((day) => (
@@ -302,7 +282,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
         <div className="grid grid-cols-7">
           {days.map((day) => {
             const key = dayKey(day)
-            const inMonth = isWeek || day.getMonth() === month
+            const inMonth = day.getMonth() === month
             const dayEvents = eventsByDay.get(key) ?? []
             const isToday = key === todayKey
             const isPast = key < todayKey
@@ -311,7 +291,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
               <div
                 key={key}
                 className={`group border-b border-r border-border p-1.5 last:border-r-0 [&:nth-child(7n)]:border-r-0 ${
-                  isWeek ? 'min-h-64 sm:min-h-96' : 'min-h-28 sm:min-h-36'
+                  'min-h-28 sm:min-h-36'
                 } ${
                   isPast && !isWeekend ? 'bg-foreground/[0.025]' : isWeekend ? 'bg-(--color-shade)/40' : inMonth ? 'bg-transparent' : 'bg-(--color-shade)/25'
                 }`}
@@ -381,9 +361,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
                           key={ev.id}
                           type="button"
                           onClick={() => setSelected(ev)}
-                          className={`truncate border px-1.5 py-0.5 text-left text-[11px] leading-tight transition-opacity hover:opacity-80 ${barShape} ${categoryStyle(ev.category)} ${
-                            activeCategory && activeCategory !== ev.category ? 'opacity-20' : ''
-                          }`}
+                          className={`truncate border border-(--color-signal-soft) bg-(--color-signal-soft) px-1.5 py-0.5 text-left text-[11px] leading-tight text-(--color-signal-deep) transition-opacity hover:opacity-80 ${barShape}`}
                           title={ev.title}
                         >
                           {showLabel ? ev.title : ' '}
@@ -394,19 +372,17 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
                   <div className="flex flex-col gap-0.5">
                     {dayEvents
                       .filter((e) => !e.multi)
-                      .slice(0, isWeek ? 20 : 3)
+                      .slice(0, 3)
                       .map(({ ev }) => (
                         <button
                           key={ev.id}
                           type="button"
                           onClick={() => setSelected(ev)}
                           title={ev.title}
-                          className={`flex w-full items-start gap-1.5 rounded px-1 py-0.5 text-left transition-[background-color,opacity] hover:bg-foreground/[0.06] ${
-                            activeCategory && activeCategory !== ev.category ? 'opacity-20' : ''
-                          }`}
+                          className="flex w-full items-start gap-1.5 rounded px-1 py-0.5 text-left transition-colors hover:bg-foreground/[0.06]"
                         >
                           <span
-                            className={`relative mt-0.5 block size-5 sm:size-6 shrink-0 overflow-hidden rounded border ${categoryStyle(ev.category)}`}
+                            className="relative mt-0.5 block size-5 shrink-0 overflow-hidden rounded border border-border bg-(--color-shade) text-muted-foreground sm:size-6"
                           >
                             {ev.image_url ? (
                               // eslint-disable-next-line @next/next/no-img-element
@@ -429,7 +405,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
                           </span>
                         </button>
                       ))}
-                    {!isWeek && dayEvents.filter((e) => !e.multi).length > 3 && (
+                    {dayEvents.filter((e) => !e.multi).length > 3 && (
                       <button
                         type="button"
                         onClick={() => setSelected(dayEvents.filter((e) => !e.multi)[3].ev)}
@@ -445,6 +421,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
           })}
         </div>
       </div>
+      )}
 
       <EventDialog
         event={selected}
@@ -493,5 +470,119 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
         </DialogContent>
       </Dialog>
     </section>
+  )
+}
+
+type WeekEntry = { ev: EventRow; isStart: boolean; isEnd: boolean; multi: boolean }
+
+/**
+ * The week as a list: one row per day, each event with the photo from its
+ * page, its time, title and where it is. Days with nothing on keep the
+ * request (or, for admins, add) action.
+ */
+function WeekList({
+  days,
+  eventsByDay,
+  todayKey,
+  isAdmin,
+  onOpen,
+  onAdd,
+}: {
+  days: Date[]
+  eventsByDay: Map<string, WeekEntry[]>
+  todayKey: string
+  isAdmin?: boolean
+  onOpen: (ev: EventRow) => void
+  onAdd: (key: string) => void
+}) {
+  return (
+    <ol className="border-t border-border">
+      {days.map((day) => {
+        const key = dayKey(day)
+        const entries = eventsByDay.get(key) ?? []
+        const isToday = key === todayKey
+        const isPast = key < todayKey
+        const dayLabel = day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+        return (
+          <li
+            key={key}
+            className="grid grid-cols-1 gap-4 border-b border-border py-6 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8"
+          >
+            <div className={`flex items-baseline gap-3 sm:flex-col sm:gap-1 ${isPast ? 'text-muted-foreground' : ''}`}>
+              <span className="text-[0.9375rem] font-medium">
+                {day.toLocaleDateString('en-GB', { weekday: 'long' })}
+              </span>
+              <span className="flex items-center gap-2">
+                <span
+                  className={`font-heading text-[2rem] leading-none tabular-nums ${isToday ? 'text-primary' : ''}`}
+                >
+                  {day.getDate()}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {day.toLocaleDateString('en-GB', { month: 'short' })}
+                </span>
+              </span>
+              {isToday && <span className="text-sm font-medium text-primary">Today</span>}
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-3">
+              {entries.map(({ ev, isStart, multi }) => (
+                <button
+                  key={ev.id}
+                  type="button"
+                  onClick={() => onOpen(ev)}
+                  className="group/ev grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4 rounded-[var(--radius-card)] p-2 text-left transition-colors hover:bg-foreground/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-focus) sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6"
+                >
+                  <span className="relative block aspect-[16/10] overflow-hidden rounded-[calc(var(--radius-card)-4px)] bg-(--color-shade)">
+                    {ev.image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={ev.image_url}
+                        alt=""
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center font-heading text-2xl text-muted-foreground">
+                        {ev.title.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <span className="text-sm font-medium text-(--color-ink-2)">
+                      {multi && !isStart ? 'Continues' : formatEventTime(ev.start_time, multi ? null : ev.end_time)}
+                    </span>
+                    <span className="line-clamp-2 text-[1.0625rem] font-medium leading-snug text-foreground sm:text-lg">
+                      {ev.title}
+                    </span>
+                    {(ev.host || ev.room) && (
+                      <span className="truncate text-sm text-muted-foreground">
+                        {[ev.host, ev.room].filter(Boolean).join(', ')}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              ))}
+
+              {entries.length === 0 && (
+                <p className="py-2 text-[0.9375rem] text-muted-foreground">Nothing on yet.</p>
+              )}
+
+              {!isPast && (
+                <button
+                  type="button"
+                  onClick={() => onAdd(key)}
+                  aria-label={`${isAdmin ? 'Add an event' : 'Request an event'} on ${dayLabel}`}
+                  className="inline-flex w-fit items-center gap-1.5 rounded-full px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-(--color-focus)"
+                >
+                  <Plus className="size-3.5" />
+                  {isAdmin ? 'Add an event' : 'Request this day'}
+                </button>
+              )}
+            </div>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
