@@ -1,6 +1,8 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
+import { GALLERY_TAG } from '@/lib/cache-tags'
+import { getGalleryImagesCached } from '@/lib/site-content'
 import { Resend } from 'resend'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -23,12 +25,7 @@ async function requireAdmin() {
 }
 
 export async function getGalleryImages(): Promise<GalleryImage[]> {
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from('gallery_images')
-    .select('id, url, caption, created_at')
-    .order('created_at', { ascending: false })
-  return (data ?? []) as GalleryImage[]
+  return (await getGalleryImagesCached()) as GalleryImage[]
 }
 
 export async function uploadGalleryImage(
@@ -61,6 +58,7 @@ export async function uploadGalleryImage(
   if (dbError) return { error: dbError.message }
 
   revalidatePath('/gallery')
+  updateTag(GALLERY_TAG)
   return {}
 }
 
@@ -151,5 +149,6 @@ export async function deleteGalleryImage(
   if (error) return { error: error.message }
 
   revalidatePath('/gallery')
+  updateTag(GALLERY_TAG)
   return {}
 }

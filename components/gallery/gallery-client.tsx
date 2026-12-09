@@ -2,6 +2,8 @@
 
 import { useRef, useState, useTransition } from 'react'
 import type { ReactNode } from 'react'
+import Image from 'next/image'
+import { isStorageUrl } from '@/lib/images'
 import { ImagePlus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -172,11 +174,16 @@ export function GalleryClient({
                 i % 9 === 0 ? 'col-span-2 row-span-2' : ''
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              {/* Resized to the tile (the uploads are multi-megabyte originals);
+                  the first screenful loads at once, the rest as you scroll */}
+              <Image
                 src={img.url}
                 alt={img.caption ?? 'Gallery photo'}
-                className="absolute inset-0 h-full w-full cursor-pointer object-cover"
+                fill
+                sizes={i % 9 === 0 ? '(min-width: 1152px) 576px, (min-width: 768px) 50vw, 100vw' : '(min-width: 1152px) 288px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw'}
+                priority={i < 4}
+                unoptimized={!isStorageUrl(img.url)}
+                className="cursor-pointer object-cover"
                 onClick={() => setLightbox(img)}
               />
               {img.caption && (
@@ -206,11 +213,15 @@ export function GalleryClient({
           onClick={() => setLightbox(null)}
         >
           <div className="relative" onClick={(e) => e.stopPropagation()}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            {/* A screen-sized version, not the original upload */}
+            <Image
               src={lightbox.url}
               alt={lightbox.caption ?? 'Gallery photo'}
-              className="block max-h-[90vh] max-w-[95vw] w-auto h-auto"
+              width={2048}
+              height={2048}
+              sizes="95vw"
+              unoptimized={!isStorageUrl(lightbox.url)}
+              className="block h-auto max-h-[90vh] w-auto max-w-[95vw]"
             />
             {lightbox.caption && (
               <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-(--color-shade)/85 to-transparent px-6 pb-4 pt-10">

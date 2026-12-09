@@ -1,5 +1,7 @@
 'use client'
 
+import Image from 'next/image'
+import { isStorageUrl } from '@/lib/images'
 import { Briefcase, Clock, ExternalLink, Lock, MapPin, Pencil, Trash2, User } from 'lucide-react'
 import {
   Dialog,
@@ -38,11 +40,14 @@ export function EventDialog({
             {event.image_url ? (
               <div className="w-full overflow-hidden rounded-t-lg bg-muted">
                 {/* Full flyer, natural aspect ratio — never crop the event's own text */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={event.image_url}
                   alt={event.title}
-                  className="mx-auto block max-h-[60svh] w-full object-contain"
+                  width={1200}
+                  height={1200}
+                  sizes="(min-width: 640px) 640px, 100vw"
+                  unoptimized={!isStorageUrl(event.image_url)}
+                  className="mx-auto block h-auto max-h-[60svh] w-full object-contain"
                 />
               </div>
             ) : null}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState, useTransition, useEffect, useCallback } from 'react'
+import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ import { EventFormDialog } from '@/components/admin/event-form-dialog'
 import { RequestEventDialog } from './request-event-dialog'
 import { deleteEvent } from '@/app/admin/actions'
 import { dayKey, eventDayKey, formatEventTime, type EventRow } from '@/lib/events'
+import { isStorageUrl } from '@/lib/images'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -385,11 +387,13 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
                             className="relative mt-0.5 block size-5 shrink-0 overflow-hidden rounded border border-border bg-(--color-shade) text-muted-foreground sm:size-6"
                           >
                             {ev.image_url ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
+                              <Image
                                 src={ev.image_url}
                                 alt=""
-                                className="absolute inset-0 h-full w-full object-cover"
+                                fill
+                                sizes="24px"
+                                unoptimized={!isStorageUrl(ev.image_url)}
+                                className="object-cover"
                               />
                             ) : (
                               <span className="flex h-full w-full items-center justify-center text-[10px] font-semibold">
@@ -535,12 +539,13 @@ function WeekList({
                 >
                   <span className="relative block aspect-[16/10] overflow-hidden rounded-[calc(var(--radius-card)-4px)] bg-(--color-shade)">
                     {ev.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <Image
                         src={ev.image_url}
                         alt=""
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full object-cover"
+                        fill
+                        sizes="(min-width: 640px) 176px, 104px"
+                        unoptimized={!isStorageUrl(ev.image_url)}
+                        className="object-cover"
                       />
                     ) : (
                       <span className="flex h-full w-full items-center justify-center font-heading text-2xl text-muted-foreground">

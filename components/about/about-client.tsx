@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { AnimatedTimeline } from '@/components/animated-timeline'
 import { CountUp } from '@/components/count-up'
+import { YouTubeFacade } from '@/components/youtube-facade'
 import { updateAbout } from '@/app/about/actions'
 import { youtubeEmbed, type AboutContent } from '@/lib/about'
 
@@ -199,14 +200,7 @@ export function AboutClient({
                 </div>
               )}
               <div className="aspect-video w-full">
-                <iframe
-                  className="h-full w-full"
-                  src={youtubeEmbed(d.videoUrl)}
-                  title="SuiHub Athens"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
+                <YouTubeFacade embedUrl={youtubeEmbed(d.videoUrl)} title="SuiHub Athens" />
               </div>
             </div>
             <Link href="/gallery" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-(--color-signal-hi)">

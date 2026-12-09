@@ -1,6 +1,9 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
+import { MEETING_TAG } from '@/lib/cache-tags'
+import { getPublicMeetingBookingsCached } from '@/lib/site-content'
+import { isAdminSafe } from '@/lib/supabase/safe'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { verifyTurnstile } from '@/lib/turnstile'
@@ -36,6 +39,7 @@ async function callerIsAdmin(): Promise<boolean> {
 }
 
 function revalidateRoom() {
+  updateTag(MEETING_TAG)
   revalidatePath('/meeting-room')
   revalidatePath('/reserve')
   revalidatePath('/admin')
@@ -44,6 +48,11 @@ function revalidateRoom() {
 /** Bookings still holding the room on `date` (pending and approved). */
 export async function getMeetingBookings(date: string): Promise<MeetingBooking[]> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return []
+
+  // Everyone but admins gets the cached times-only view (no name, email or
+  // topic). isAdminSafe is false without a session cookie or on any error,
+  // so the stripped view is the default.
+  if (!(await isAdminSafe())) return getPublicMeetingBookingsCached(date)
 
   // Read with the service-role client so the table can stay fully locked to the
   // public anon role in RLS: the anon key must not be able to read booker PII.
@@ -54,10 +63,8 @@ export async function getMeetingBookings(date: string): Promise<MeetingBooking[]
     .eq('date', date)
     .in('status', ['pending', 'approved'])
     .order('start_minute', { ascending: true })
+  // Admins see who booked; re-checked against the database before PII is sent
   const rows = (data ?? []) as MeetingBooking[]
-
-  // Only admins see who booked. Everyone else gets the times and status, with
-  // name, email and topic stripped so that data never ships in the page.
   if (await callerIsAdmin()) return rows
   return rows.map((b) => ({ ...b, name: '', email: '', topic: null }))
 }

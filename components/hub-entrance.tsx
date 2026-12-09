@@ -54,7 +54,11 @@ export function HubEntrance() {
           src="/hub/hub-exterior.jpg"
           alt="The SuiHub Athens building at night"
           fill
-          priority
+          // Not preloaded: returning visitors never see the entrance (it is
+          // display:none for them), and a lazy image there is never fetched.
+          // First-time visitors get it at high priority as soon as it lays out.
+          loading="lazy"
+          fetchPriority="high"
           sizes="100vw"
           className="object-cover object-[50%_62%]"
         />

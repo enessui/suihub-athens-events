@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { SITE_CONTENT_TAG, EVENTS_TAG } from '@/lib/cache-tags'
+import { SITE_CONTENT_TAG, EVENTS_TAG, GALLERY_TAG, MEETING_TAG } from '@/lib/cache-tags'
 import type { EventRow } from '@/lib/events'
 import { DEFAULT_ANNOUNCEMENT, type AnnouncementContent } from '@/lib/announcement'
 import { DEFAULT_ABOUT, type AboutContent } from '@/lib/about'
@@ -143,4 +143,37 @@ export const getMemberCountCached = unstable_cache(
   },
   ['site-content:member-count'],
   { tags: [SITE_CONTENT_TAG], revalidate: TTL },
+)
+
+/** Gallery photos, newest first. Uploads and deletes call updateTag(GALLERY_TAG). */
+export const getGalleryImagesCached = unstable_cache(
+  async (): Promise<{ id: string; url: string; caption: string | null; created_at: string }[]> => {
+    const { data } = await publicClient()
+      .from('gallery_images')
+      .select('id, url, caption, created_at')
+      .order('created_at', { ascending: false })
+    return data ?? []
+  },
+  ['gallery:images'],
+  { tags: [GALLERY_TAG], revalidate: TTL },
+)
+
+/**
+ * The room's bookings on one day as everyone but admins sees them: times and
+ * status only. Name, email and topic are stripped before caching, so they are
+ * never stored here. Booking changes call updateTag(MEETING_TAG); the short
+ * TTL is a safety net.
+ */
+export const getPublicMeetingBookingsCached = unstable_cache(
+  async (date: string) => {
+    const { data } = await createAdminClient()
+      .from('meeting_room_bookings')
+      .select('id, date, start_minute, end_minute, status, created_at')
+      .eq('date', date)
+      .in('status', ['pending', 'approved'])
+      .order('start_minute', { ascending: true })
+    return (data ?? []).map((b) => ({ ...b, name: '', email: '', topic: null }))
+  },
+  ['meeting-room:public-bookings'],
+  { tags: [MEETING_TAG], revalidate: 30 },
 )
