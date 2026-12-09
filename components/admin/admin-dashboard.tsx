@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { BarChart3, CalendarDays, Inbox, Pencil, Plus, ShieldCheck, Trash2, UserPlus, X } from 'lucide-react'
+import { BarChart3, CalendarDays, Inbox, Pencil, Plus, ShieldCheck, Trash2, UserPlus, Users, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -106,6 +106,15 @@ export function AdminDashboard({
                   {pendingEventRequests}
                 </span>
               )}
+            </Button>
+            <Button
+              render={<Link href="/admin/attendance" />}
+              nativeButton={false}
+              variant="ghost"
+              size="sm"
+            >
+              <Users className="size-4" />
+              Attendance
             </Button>
             <Button
               render={<Link href="/admin/analytics" />}
