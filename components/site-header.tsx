@@ -12,6 +12,10 @@ import { enablePreviewMode } from '@/app/preview/actions'
 import { getAnnouncementCached } from '@/lib/site-content'
 import { safe } from '@/lib/supabase/safe'
 import { DEFAULT_ANNOUNCEMENT } from '@/lib/announcement'
+import { cn } from '@/lib/utils'
+
+// Menu items in the top bar: large enough to read and tap at a glance.
+const NAV_BUTTON = 'h-10 rounded-lg px-3 text-[15px] font-semibold lg:px-4 lg:text-base'
 
 export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
   // Run in parallel — these used to await one after another, adding ~600ms to
@@ -26,31 +30,30 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
 
   return (
     <>
-      <header className="relative border-b border-white/10 bg-[#030F1C]">
-        <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
+      <header className="relative border-b border-border bg-card">
+        <div className="mx-auto flex h-16 max-w-6xl md:h-[4.5rem] items-center justify-between gap-4 px-4 md:px-6">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center">
               <Image
                 src="/SuiHub_Symbol_Cloud.png"
                 alt="SuiHub"
-                width={90}
-                height={28}
+                width={116}
+                height={36}
                 priority
                 className="block object-contain"
               />
             </Link>
-            <span className="hidden sm:flex items-center text-sm font-bold text-white leading-none">
+            <span className="hidden xl:flex items-center whitespace-nowrap text-sm font-medium text-foreground leading-none">
               The home for builders. Powered by <span className="text-primary ml-1">Sui</span>.
             </span>
           </div>
           <MobileNav />
-          <div className="hidden md:flex items-center gap-2">
-            <RequestEventButton />
+          <div className="hidden md:flex items-center gap-1.5 lg:gap-2">
+            <RequestEventButton className={cn(NAV_BUTTON, 'rounded-full')} />
             <Button
               render={<Link href="/reserve" />}
               nativeButton={false}
-              size="sm"
-              className="bg-white text-[#030F1C] hover:bg-white/90"
+              className={cn(NAV_BUTTON, 'rounded-full bg-foreground/[0.06] text-foreground hover:bg-foreground/10')}
             >
               Visit us
             </Button>
@@ -58,8 +61,7 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
               render={<Link href="/events" />}
               nativeButton={false}
               variant="ghost"
-              size="sm"
-              className="text-white/80 hover:text-white hover:bg-white/10"
+              className={cn(NAV_BUTTON, 'text-foreground/80 hover:text-foreground hover:bg-accent')}
             >
               Events
             </Button>
@@ -67,8 +69,7 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
               render={<Link href="/coworking" />}
               nativeButton={false}
               variant="ghost"
-              size="sm"
-              className="text-white/80 hover:text-white hover:bg-white/10"
+              className={cn(NAV_BUTTON, 'text-foreground/80 hover:text-foreground hover:bg-accent')}
             >
               Coworking
             </Button>
@@ -76,8 +77,7 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
               render={<Link href="/guidelines" />}
               nativeButton={false}
               variant="ghost"
-              size="sm"
-              className="text-white/80 hover:text-white hover:bg-white/10"
+              className={cn(NAV_BUTTON, 'text-foreground/80 hover:text-foreground hover:bg-accent')}
             >
               Guidelines
             </Button>
@@ -85,14 +85,13 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
               render={<Link href="/gallery" />}
               nativeButton={false}
               variant="ghost"
-              size="sm"
-              className="text-white/80 hover:text-white hover:bg-white/10"
+              className={cn(NAV_BUTTON, 'text-foreground/80 hover:text-foreground hover:bg-accent')}
             >
               Gallery
             </Button>
             {isAdmin && (
               <form action={enablePreviewMode.bind(null, pathname)}>
-                <Button type="submit" variant="ghost" size="sm" className="text-white/50 hover:text-white hover:bg-white/10">
+                <Button type="submit" variant="ghost" className={cn(NAV_BUTTON, 'text-muted-foreground hover:text-foreground hover:bg-accent')}>
                   <Eye className="size-4" />
                   Preview
                 </Button>

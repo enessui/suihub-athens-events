@@ -213,7 +213,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
               type="button"
               onClick={() => setView('month')}
               className={`flex items-center rounded-md px-3 text-sm font-medium transition-colors ${
-                view === 'month' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground'
+                view === 'month' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               Month
@@ -222,7 +222,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
               type="button"
               onClick={() => setView('week')}
               className={`flex items-center rounded-md px-3 text-sm font-medium transition-colors ${
-                view === 'week' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground'
+                view === 'week' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               Week
@@ -312,7 +312,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
                 className={`group border-b border-r border-border p-1.5 last:border-r-0 [&:nth-child(7n)]:border-r-0 ${
                   isWeek ? 'min-h-64 sm:min-h-96' : 'min-h-28 sm:min-h-36'
                 } ${
-                  isPast && !isWeekend ? 'bg-chart-1/15' : isWeekend ? 'bg-muted/50' : inMonth ? 'bg-transparent' : 'bg-muted/30'
+                  isPast && !isWeekend ? 'bg-primary/[0.07]' : isWeekend ? 'bg-muted/50' : inMonth ? 'bg-transparent' : 'bg-muted/30'
                 }`}
                 style={isWeekend ? {
                   backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(0,0,0,0.04) 6px, rgba(0,0,0,0.04) 7px)'

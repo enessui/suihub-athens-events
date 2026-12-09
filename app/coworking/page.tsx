@@ -140,7 +140,7 @@ export default async function CoworkingPage({ searchParams }: Props) {
                   {upcomingClosures.map((e) => (
                     <div
                       key={e.id}
-                      className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-800"
+                      className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200"
                     >
                       <AlertTriangle className="mt-0.5 size-4 shrink-0" />
                       <span>

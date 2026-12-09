@@ -285,7 +285,7 @@ export function MeetingRoomBooker({
                   <span
                     className={cn(
                       'ml-2 rounded-full px-2 py-0.5 text-xs font-medium',
-                      b.status === 'approved' ? 'bg-red-500/10 text-red-700' : 'bg-amber-500/15 text-amber-800',
+                      b.status === 'approved' ? 'bg-red-500/10 text-red-300' : 'bg-amber-500/15 text-amber-200',
                     )}
                   >
                     {b.status === 'approved' ? 'Booked' : 'Awaiting approval'}

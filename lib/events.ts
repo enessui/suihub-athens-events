@@ -63,15 +63,15 @@ export const EVENT_CATEGORIES = [
 export type EventCategory = (typeof EVENT_CATEGORIES)[number]
 
 // Tailwind utility classes per category for badges / calendar chips.
-// Brand-palette only (SuiHub guidelines): Sea #4DA2FF, Deep Ocean #030F1C,
-// Aqua #C0E6FF, Concrete greys — differentiated by treatment, not hue.
+// Dusk palette on slate: one Sui blue signal, differentiated by treatment
+// (solid, soft, tinted, outlined, ink), not by hue.
 export const CATEGORY_STYLES: Record<string, string> = {
-  AI:               'bg-[#4DA2FF] text-white border-[#4DA2FF]',
-  Blockchain:       'bg-[#030F1C] text-white border-[#030F1C]',
-  Educational:      'bg-[#C0E6FF] text-[#030F1C] border-[#C0E6FF]',
-  Finance:          'bg-[#4DA2FF]/15 text-[#2779DD] border-[#4DA2FF]/40',
-  Tech:             'bg-white text-[#4DA2FF] border-[#4DA2FF]',
-  Entrepreneurship: 'bg-[#ABBDCC]/30 text-[#41586B] border-[#ABBDCC]',
+  AI:               'bg-primary text-primary-foreground border-primary',
+  Blockchain:       'bg-foreground text-background border-foreground',
+  Educational:      'bg-(--color-signal-soft) text-(--color-signal-ink) border-(--color-signal-soft)',
+  Finance:          'bg-primary/15 text-(--color-signal-hi) border-primary/40',
+  Tech:             'bg-transparent text-primary border-primary',
+  Entrepreneurship: 'bg-foreground/10 text-foreground border-foreground/30',
   Other:            'bg-muted text-muted-foreground border-border',
 }
 

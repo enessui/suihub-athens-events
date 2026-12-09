@@ -75,7 +75,7 @@ export function OriginsMap({
         </p>
       ) : (
         <>
-          <div className="overflow-hidden rounded-2xl border border-border bg-[#eaf3fd]">
+          <div className="overflow-hidden rounded-2xl border border-border bg-card">
             <svg
               viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
               className="block w-full"
@@ -85,7 +85,7 @@ export function OriginsMap({
               <path
                 d={LAND_PATH}
                 fillRule="evenodd"
-                className="fill-[#c8ddf2] stroke-[#eaf3fd]"
+                className="fill-(--color-paper-3) stroke-(--color-paper-2)"
                 strokeWidth={0.7}
               />
 
@@ -100,12 +100,12 @@ export function OriginsMap({
 
               {/* SuiHub Athens */}
               <g className="pointer-events-none">
-                <circle cx={ATHENS.x} cy={ATHENS.y} r={7.5} className="fill-[#eaf3fd]" />
+                <circle cx={ATHENS.x} cy={ATHENS.y} r={7.5} className="fill-card" />
                 <circle
                   cx={ATHENS.x}
                   cy={ATHENS.y}
                   r={4.5}
-                  className="fill-primary stroke-[#eaf3fd]"
+                  className="fill-primary stroke-card"
                   strokeWidth={1.8}
                 />
                 <text
@@ -114,7 +114,7 @@ export function OriginsMap({
                   textAnchor="middle"
                   className="fill-foreground"
                   style={{ font: '600 15px var(--font-sans, system-ui)', paintOrder: 'stroke' }}
-                  stroke="#eaf3fd"
+                  stroke="var(--color-paper-2)"
                   strokeWidth={4}
                   strokeLinejoin="round"
                 >
@@ -143,7 +143,7 @@ export function OriginsMap({
                       cx={country.x}
                       cy={country.y}
                       r={DOT_R}
-                      className="fill-primary stroke-[#eaf3fd]"
+                      className="fill-primary stroke-card"
                       strokeWidth={1.4}
                     />
                     <text
@@ -153,7 +153,7 @@ export function OriginsMap({
                       opacity={0}
                       className="pointer-events-none fill-foreground transition-opacity duration-150 group-hover:opacity-100"
                       style={{ font: '600 15px var(--font-sans, system-ui)', paintOrder: 'stroke' }}
-                      stroke="#eaf3fd"
+                      stroke="var(--color-paper-2)"
                       strokeWidth={5}
                       strokeLinejoin="round"
                     >

@@ -1,16 +1,23 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist } from 'next/font/google'
+import { Wix_Madefor_Display, Wix_Madefor_Text } from 'next/font/google'
 import Script from 'next/script'
 import { Toaster } from '@/components/ui/sonner'
 import { SiteFooter } from '@/components/site-footer'
 import { ENTERED_SCRIPT } from '@/lib/hub-entrance'
 import './globals.css'
 
-// Site typeface: Geist for headlines and body copy.
-const geist = Geist({
-  variable: '--font-geist',
+// Site type (Hallmark Dusk): Wix Madefor Display for headings, Text for the
+// rest. app/dusk-tokens.css maps these into --font-display and --font-body.
+const wixDisplay = Wix_Madefor_Display({
+  variable: '--font-wix-display',
   subsets: ['latin'],
+  weight: ['400', '500', '600'],
+})
+const wixText = Wix_Madefor_Text({
+  variable: '--font-wix-text',
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
 })
 
 export const metadata: Metadata = {
@@ -24,8 +31,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light',
-  themeColor: '#4DA2FF',
+  colorScheme: 'dark',
+  themeColor: '#12141b', // Dusk slate (--color-paper)
 }
 
 export default function RootLayout({
@@ -37,11 +44,11 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`light ${geist.variable} bg-background`}
+      className={`dark ${wixDisplay.variable} ${wixText.variable} bg-background`}
     >
       <body className="font-sans antialiased">
         <Script id="hub-entered" strategy="beforeInteractive">{ENTERED_SCRIPT}</Script>
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-white" />
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-background" />
         <div className="relative z-10">
           {children}
           <SiteFooter />

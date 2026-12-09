@@ -45,7 +45,7 @@ export function HubEntrance() {
       aria-modal="true"
       aria-label="Welcome to SuiHub Athens"
       data-state={state}
-      className="hub-entrance fixed inset-0 z-[200] overflow-hidden bg-[#030F1C] font-sans text-white"
+      className="hub-entrance fixed inset-0 z-[200] overflow-hidden bg-background font-sans text-foreground"
     >
       <style>{CSS}</style>
 
@@ -61,20 +61,20 @@ export function HubEntrance() {
       </div>
 
       {/* Darken the edges so the text reads over the photo */}
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#030F1C] via-[#030F1C]/35 to-[#030F1C]/50" />
+      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-background via-background/35 to-background/50" />
 
       <div className="hub-entrance-copy relative flex h-full flex-col items-center justify-between px-6 pb-[max(3rem,env(safe-area-inset-bottom))] pt-10 text-center md:pb-16 md:pt-14">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/SuiHub_Symbol_Cloud.png" alt="" className="h-16 w-auto object-contain md:h-20" />
 
         <div className="flex flex-col items-center">
-          <p className="text-xl font-semibold uppercase tracking-[0.25em] text-white/80 md:text-3xl">
+          <p className="font-heading text-2xl font-medium text-foreground/85 md:text-4xl">
             Welcome to
           </p>
           <h1 className="mt-4 text-5xl font-bold leading-none tracking-tight md:text-7xl">
-            SuiHub <span className="text-[#4DA2FF]">Athens</span>
+            SuiHub <span className="text-primary">Athens</span>
           </h1>
-          <p className="mt-4 max-w-md text-base text-white/80 md:text-lg">
+          <p className="mt-4 max-w-md text-base text-foreground/80 md:text-lg">
             The home for builders. Powered by Sui.
           </p>
           <button
@@ -82,7 +82,7 @@ export function HubEntrance() {
             autoFocus
             onClick={enter}
             disabled={entering}
-            className="hub-entrance-cta group mt-8 inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-base font-semibold text-[#030F1C] shadow-[0_0_40px_rgba(77,162,255,0.45)] transition hover:bg-[#4DA2FF] hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4DA2FF]/60 md:text-lg"
+            className="hub-entrance-cta group mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-semibold text-primary-foreground shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-light)_35%,transparent)] transition-colors hover:bg-(--color-signal-hi) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/60 md:text-lg"
           >
             Step inside
             <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
@@ -99,8 +99,8 @@ const CSS = `
   html[data-entered] .hub-entrance[data-state="outside"] { display: none; }
 
   @keyframes hubPulse {
-    0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55), 0 0 40px rgba(77, 162, 255, 0.45); }
-    70%, 100% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0), 0 0 40px rgba(77, 162, 255, 0.45); }
+    0% { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-light) 35%, transparent), 0 0 0 0 color-mix(in oklab, var(--color-signal) 45%, transparent); }
+    70%, 100% { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-light) 35%, transparent), 0 0 0 16px color-mix(in oklab, var(--color-signal) 0%, transparent); }
   }
   @keyframes hubSettle { from { transform: scale(1.08); } to { transform: scale(1); } }
 

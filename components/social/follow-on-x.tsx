@@ -6,7 +6,7 @@ import { XLogo } from '@/components/social/x-logo'
 export function FollowOnX({ qr }: { qr: string | null }) {
   return (
     <section className="flex flex-col items-start gap-6 rounded-2xl border-2 border-primary/40 bg-card/70 p-6 backdrop-blur-sm md:flex-row md:items-center md:p-8">
-      <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-[#030F1C] text-white">
+      <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
         <XLogo className="size-6" />
       </div>
 
@@ -20,7 +20,7 @@ export function FollowOnX({ qr }: { qr: string | null }) {
           href={X_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#030F1C] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#030F1C]/85"
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition-colors hover:bg-foreground/85"
         >
           <XLogo className="size-4" />
           Follow @{X_HANDLE}
@@ -31,7 +31,7 @@ export function FollowOnX({ qr }: { qr: string | null }) {
       {qr && (
         <div className="hidden shrink-0 flex-col items-center gap-2 md:flex">
           <div
-            className="size-32 rounded-xl border border-border bg-white p-2 [&>svg]:block [&>svg]:size-full"
+            className="size-32 rounded-xl border border-border bg-(--color-well-card) p-2 [&>svg]:block [&>svg]:size-full"
             dangerouslySetInnerHTML={{ __html: qr }}
           />
           <p className="text-xs text-muted-foreground">Scan with your phone</p>

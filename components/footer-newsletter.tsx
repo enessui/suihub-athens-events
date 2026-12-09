@@ -52,12 +52,12 @@ export function FooterNewsletter() {
           placeholder="you@example.com"
           aria-label="Email address"
           onFocus={() => setEngaged(true)}
-          className="w-full rounded-md border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-primary focus:outline-none sm:w-64"
+          className="w-full rounded-full border border-border bg-foreground/[0.04] px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:w-64"
         />
         <button
           type="submit"
           disabled={isPending || (captchaEnabled && engaged && !captchaToken)}
-          className="shrink-0 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:opacity-50"
+          className="shrink-0 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
         >
           {isPending ? 'Subscribing…' : 'Subscribe'}
         </button>
