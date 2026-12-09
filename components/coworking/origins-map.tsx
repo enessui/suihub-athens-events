@@ -1,8 +1,9 @@
 import { Globe2 } from 'lucide-react'
 import { LAND_PATH, MAP_WIDTH, MAP_HEIGHT, project } from '@/lib/world-map'
 import { COUNTRIES, COUNTRY_BY_CODE } from '@/lib/countries'
-import { flagEmoji, type OriginsContent } from '@/lib/coworker-origins'
+import type { OriginsContent } from '@/lib/coworker-origins'
 import { OriginsEditor } from '@/components/coworking/origins-editor'
+import { OriginsRoutes } from '@/components/coworking/origins-routes'
 
 /** The hub everything connects back to. */
 const ATHENS = project(23.7275, 37.9838)
@@ -75,7 +76,7 @@ export function OriginsMap({
         </p>
       ) : (
         <>
-          <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-(--color-paper-2)/60">
+          <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-[color-mix(in_oklab,var(--color-ink)_7%,var(--color-paper-2))]">
             <svg
               viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
               className="block w-full"
@@ -85,44 +86,17 @@ export function OriginsMap({
               <path
                 d={LAND_PATH}
                 fillRule="evenodd"
-                className="fill-(--color-paper-3) stroke-(--color-paper-2)"
+                className="fill-[color-mix(in_oklab,var(--color-ink)_20%,var(--color-paper-2))] stroke-[color-mix(in_oklab,var(--color-ink)_7%,var(--color-paper-2))]"
                 strokeWidth={0.7}
               />
 
               {/* Routes into the hub, behind everything else. */}
-              <g fill="none" className="stroke-primary" strokeLinecap="round">
-                {places.map(({ country, arc }) =>
-                  arc ? (
-                    <path key={country.code} d={arc} strokeWidth={1} strokeOpacity={0.4} />
-                  ) : null,
-                )}
-              </g>
+              <OriginsRoutes
+                arcs={places.flatMap(({ country, arc }) => (arc ? [{ key: country.code, d: arc }] : []))}
+              />
 
-              {/* SuiHub Athens */}
-              <g className="pointer-events-none">
-                <circle cx={ATHENS.x} cy={ATHENS.y} r={7.5} className="fill-card" />
-                <circle
-                  cx={ATHENS.x}
-                  cy={ATHENS.y}
-                  r={4.5}
-                  className="fill-primary stroke-card"
-                  strokeWidth={1.8}
-                />
-                <text
-                  x={ATHENS.x}
-                  y={ATHENS.y + 21}
-                  textAnchor="middle"
-                  className="fill-foreground"
-                  style={{ font: '600 15px var(--font-sans, system-ui)', paintOrder: 'stroke' }}
-                  stroke="var(--color-paper-2)"
-                  strokeWidth={4}
-                  strokeLinejoin="round"
-                >
-                  SuiHub Athens
-                </text>
-              </g>
 
-              {places.map(({ country, arc }) => {
+              {places.map(({ country, arc }, i) => {
                 // Keep the label inside the viewBox near the edges.
                 const anchor =
                   country.x < 110 ? 'start' : country.x > MAP_WIDTH - 110 ? 'end' : 'middle'
@@ -139,6 +113,13 @@ export function OriginsMap({
                         opacity={0}
                       />
                     )}
+                    <circle
+                      cx={country.x}
+                      cy={country.y}
+                      r={DOT_R}
+                      className="origins-pulse pointer-events-none fill-primary"
+                      style={{ animationDelay: `${(i % 7) * -0.4}s` }}
+                    />
                     <circle
                       cx={country.x}
                       cy={country.y}
@@ -171,20 +152,32 @@ export function OriginsMap({
                   </g>
                 )
               })}
+              {/* SuiHub Athens, drawn last so no neighbouring dot covers it */}
+              <g className="pointer-events-none">
+                <circle cx={ATHENS.x} cy={ATHENS.y} r={9} className="origins-pulse origins-pulse-hub fill-(--color-hub)" />
+                <circle cx={ATHENS.x} cy={ATHENS.y} r={9} className="fill-card" />
+                <circle
+                  cx={ATHENS.x}
+                  cy={ATHENS.y}
+                  r={6}
+                  className="fill-(--color-hub) stroke-card"
+                  strokeWidth={1.8}
+                />
+                <text
+                  x={ATHENS.x}
+                  y={ATHENS.y + 24}
+                  textAnchor="middle"
+                  className="fill-foreground"
+                  style={{ font: '600 15px var(--font-sans, system-ui)', paintOrder: 'stroke' }}
+                  stroke="var(--color-paper-2)"
+                  strokeWidth={4}
+                  strokeLinejoin="round"
+                >
+                  SuiHub Athens
+                </text>
+              </g>
             </svg>
           </div>
-
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {places.map(({ country }) => (
-              <li
-                key={country.code}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-foreground/[0.06] px-3.5 text-sm"
-              >
-                <span aria-hidden>{flagEmoji(country.code)}</span>
-                <span>{country.name}</span>
-              </li>
-            ))}
-          </ul>
         </>
       )}
     </section>

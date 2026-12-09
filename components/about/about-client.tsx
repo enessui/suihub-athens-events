@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { AnimatedTimeline } from '@/components/animated-timeline'
+import { CountUp } from '@/components/count-up'
 import { updateAbout } from '@/app/about/actions'
 import { youtubeEmbed, type AboutContent } from '@/lib/about'
 
@@ -131,9 +132,9 @@ export function AboutClient({
             </div>
           </div>
 
-          {/* The record so far */}
+          {/* The journey so far, counted up on every load */}
           <div className="dusk-glass min-w-0 p-2 sm:p-3">
-            <p className="px-4 pb-3 pt-3 text-sm font-medium text-(--color-ink-2)">SuiHub Athens so far</p>
+            <p className="px-4 pb-3 pt-3 text-sm font-medium text-(--color-ink-2)">SuiHub Athens Journey</p>
             <ul>
               {d.stats.map((s, i) => (
                 <li key={i} className="flex items-baseline justify-between gap-6 border-t border-foreground/[0.07] px-4 py-4">
@@ -145,7 +146,7 @@ export function AboutClient({
                   ) : (
                     <>
                       <span className="text-[0.9375rem] text-(--color-ink-2)">{s.label}</span>
-                      <span className="font-heading text-[clamp(1.75rem,2vw+1rem,2.5rem)] leading-none tabular-nums text-foreground">{s.value}</span>
+                      <CountUp value={s.value} className="font-heading text-[clamp(1.75rem,2vw+1rem,2.5rem)] leading-none tabular-nums text-foreground" />
                     </>
                   )}
                 </li>
@@ -216,7 +217,7 @@ export function AboutClient({
             height="100%"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="block h-[22rem] w-full [filter:invert(0.9)_hue-rotate(180deg)_saturate(0.55)_brightness(0.9)] md:h-[32rem]"
+            className="block h-[22rem] w-full dusk-map md:h-[32rem]"
           />
           <div className="dusk-glass relative m-3 bg-(--color-paper-2)/80 p-6 md:absolute md:bottom-6 md:left-6 md:m-0 md:max-w-md md:p-8">
             <h2 className="flex items-center gap-2.5 text-[clamp(1.75rem,1.5vw+1rem,2.25rem)] leading-tight">

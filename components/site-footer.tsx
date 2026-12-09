@@ -28,7 +28,7 @@ export function SiteFooter() {
             alt="SuiHub"
             width={110}
             height={34}
-            className="object-contain"
+            className="brand-mark object-contain"
           />
           <p className="text-sm text-muted-foreground">
             The home of builders. Powered by <span className="text-primary font-semibold">Sui</span>.
@@ -49,7 +49,7 @@ export function SiteFooter() {
           </a>
           <p className="flex items-start gap-2 text-muted-foreground">
             <Clock className="mt-0.5 size-4 shrink-0" />
-            Mon – Fri · 10:00 – 19:00
+            Mon to Fri, 10:00 to 19:00
           </p>
           <a
             href="mailto:suihubathens@sui.io"

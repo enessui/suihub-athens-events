@@ -22,7 +22,22 @@ directly (`text-(--color-ink-2)`, `bg-(--color-well)`).
 | Light surface | `--color-well` (bone) holding one `--color-well-card` |
 | Footer | `--color-shade` |
 
-## Type
+## Light and dark
+
+Dark (slate) is the default. The light set in `app/dusk-tokens.css` (bone
+paper, slate ink, a deeper Sui blue that holds contrast as text, white glass)
+applies when `<html data-theme="light">`. `lib/theme.ts` sets that before
+first paint: the visitor's own pick from the header toggle
+(`components/theme-toggle.tsx`, saved in localStorage) wins; with no pick it
+follows the device's light preference live; otherwise dark.
+
+- Write components against tokens only; both schemes then follow for free.
+- Tailwind's `dark:` variant means "not `data-theme="light"`"; there is no
+  `.dark` class.
+- Embedded maps carry `.dusk-map` (darkened in dark only); the white SuiHub
+  mark carries `.brand-mark` (drawn in ink on light).
+
+
 
 - Headings: Wix Madefor Display 500, tracking -0.022em, sentence case.
   Weight is held at 500 site-wide; size carries hierarchy.

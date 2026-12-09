@@ -65,7 +65,7 @@ export function HubEntrance() {
 
       <div className="hub-entrance-copy relative flex h-full flex-col items-center justify-between px-6 pb-[max(3rem,env(safe-area-inset-bottom))] pt-10 text-center md:pb-16 md:pt-14">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/SuiHub_Symbol_Cloud.png" alt="" className="h-16 w-auto object-contain md:h-20" />
+        <img src="/SuiHub_Symbol_Cloud.png" alt="" className="brand-mark h-16 w-auto object-contain md:h-20" />
 
         <div className="flex flex-col items-center">
           <p className="font-heading text-2xl font-medium text-foreground/85 md:text-4xl">

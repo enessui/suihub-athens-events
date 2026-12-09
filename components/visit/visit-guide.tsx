@@ -339,7 +339,7 @@ export function VisitGuideView({
               height="340"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="block w-full [filter:invert(0.9)_hue-rotate(180deg)_saturate(0.55)_brightness(0.9)]"
+              className="block w-full dusk-map"
             />
           </div>
         </section>

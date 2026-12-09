@@ -4,6 +4,7 @@ import { Eye, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { isAdminSafe } from '@/lib/supabase/safe'
 import { RequestEventButton } from '@/components/calendar/request-event-button'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { MobileNav } from '@/components/mobile-nav'
 import { AnnouncementBanner } from '@/components/announcement-banner'
 import { PreviewBanner } from '@/components/preview-banner'
@@ -40,14 +41,17 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
                 width={116}
                 height={36}
                 priority
-                className="block object-contain"
+                className="brand-mark block object-contain"
               />
             </Link>
             <span className="hidden xl:flex items-center whitespace-nowrap text-sm font-medium text-foreground leading-none">
               The home for builders. Powered by <span className="text-primary ml-1">Sui</span>.
             </span>
           </div>
-          <MobileNav />
+          <div className="flex items-center gap-1 md:hidden">
+            <ThemeToggle className="size-11" />
+            <MobileNav />
+          </div>
           <div className="hidden md:flex items-center gap-1.5 lg:gap-2">
             <RequestEventButton className={cn(NAV_BUTTON, 'rounded-full')} />
             <Button
@@ -97,6 +101,7 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
                 </Button>
               </form>
             )}
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -106,7 +111,7 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
         <div className="fixed bottom-6 right-6 z-40">
           <Link
             href="/admin"
-            className="flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-lg transition-all hover:bg-primary/90 hover:shadow-xl"
+            className="flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-lg transition-[background-color,box-shadow] hover:bg-primary/90 hover:shadow-xl"
           >
             <ShieldCheck className="size-4" />
             Admin

@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { updateOrigins } from '@/app/coworking/actions'
-import { flagEmoji, type OriginsContent } from '@/lib/coworker-origins'
+import type { OriginsContent } from '@/lib/coworker-origins'
 import type { Country } from '@/lib/countries'
 
 // A native select handles 244 options better than a custom popover: it's
@@ -128,7 +128,7 @@ export function OriginsEditor({
                     <option value="">Choose a country</option>
                     {countries.map((c) => (
                       <option key={c.code} value={c.code}>
-                        {flagEmoji(c.code)} {c.name}
+                        {c.name}
                       </option>
                     ))}
                   </select>

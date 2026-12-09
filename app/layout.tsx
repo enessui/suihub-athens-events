@@ -5,6 +5,7 @@ import Script from 'next/script'
 import { Toaster } from '@/components/ui/sonner'
 import { SiteFooter } from '@/components/site-footer'
 import { ENTERED_SCRIPT } from '@/lib/hub-entrance'
+import { THEME_SCRIPT } from '@/lib/theme'
 import './globals.css'
 
 // Site type (Hallmark Dusk): Wix Madefor Display for headings, Text for the
@@ -31,8 +32,11 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#12141b', // Dusk slate (--color-paper)
+  colorScheme: 'dark light',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fbfaf8' }, // light paper
+    { color: '#12141b' }, // Dusk slate (--color-paper), the default
+  ],
 }
 
 export default function RootLayout({
@@ -44,9 +48,11 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`dark ${wixDisplay.variable} ${wixText.variable} bg-background`}
+      data-scroll-behavior="smooth"
+      className={`${wixDisplay.variable} ${wixText.variable} bg-background`}
     >
       <body className="font-sans antialiased">
+        <Script id="theme" strategy="beforeInteractive">{THEME_SCRIPT}</Script>
         <Script id="hub-entered" strategy="beforeInteractive">{ENTERED_SCRIPT}</Script>
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-background" />
         <div className="relative z-10">

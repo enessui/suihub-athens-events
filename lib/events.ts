@@ -68,7 +68,7 @@ export type EventCategory = (typeof EVENT_CATEGORIES)[number]
 export const CATEGORY_STYLES: Record<string, string> = {
   AI:               'bg-primary text-primary-foreground border-primary',
   Blockchain:       'bg-foreground text-background border-foreground',
-  Educational:      'bg-(--color-signal-soft) text-(--color-signal-ink) border-(--color-signal-soft)',
+  Educational:      'bg-(--color-signal-soft) text-(--color-signal-deep) border-(--color-signal-soft)',
   Finance:          'bg-primary/15 text-(--color-signal-hi) border-primary/40',
   Tech:             'bg-transparent text-primary border-primary',
   Entrepreneurship: 'bg-foreground/10 text-foreground border-foreground/30',

@@ -1,14 +1,15 @@
 /* Hallmark · shape: kept · genre: modern-minimal · theme: Dusk (by request) · redesign: restyle
  * hero: kept · nav: kept · footer: kept · imagery: photographs (kept) · signature: the night photo of the hub on the entrance · dusk: fog/sui-blue-apricot/glass
- * axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+ * axes: dark (light by toggle or device preference)/grotesk-sans/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: restyle only; Dusk's periwinkle swapped for the brand's Sui blue, which sits next to Dusk's slate hue · weakest: headings set by components at bold, now held to Dusk's 500 */
-/* Hallmark · waive 2b · single-hue ramp from two tokens (--color-signal to --color-signal-soft) · the shimmer on "Athens" is the site's existing hero accent, kept by the restyle */
+/* Hallmark · waive 2b · single-hue ramp from two tokens (--color-signal to --color-shimmer) · the shimmer on "Athens" is the site's existing hero accent, kept by the restyle */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import './dusk-tokens.css';
 
-@custom-variant dark (&:is(.dark *));
+/* dark is the default; it gives way only to data-theme="light" (lib/theme.ts) */
+@custom-variant dark (&:where(:root:not([data-theme='light']) *));
 
 /* Dusk type: Wix Madefor Text for everything, Wix Madefor Display at a quiet
    weight for headings. Unlayered, so it wins over font-bold on headings. */
@@ -26,6 +27,10 @@ h1, h2, h3, h4 {
 /* Floor */
 html, body { overflow-x: clip; }
 html { scrollbar-color: var(--color-ink-3) var(--color-paper); }
+/* in-page link jumps glide; route changes still jump (data-scroll-behavior on <html>) */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 ::selection { background: color-mix(in oklab, var(--color-signal) 28%, transparent); color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 :where(a, button, [role='button']):active:not(:disabled):not([aria-disabled='true']) { transform: translateY(1px); }
@@ -119,6 +124,48 @@ html { scrollbar-color: var(--color-ink-3) var(--color-paper); }
   backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
   box-shadow: var(--glass-hi), var(--shadow-card);
 }
+/* embedded maps are darkened into the slate; left as they are in light */
+:root:not([data-theme='light']) .dusk-map { filter: invert(0.9) hue-rotate(180deg) saturate(0.55) brightness(0.9); }
+/* the SuiHub mark is a white PNG; on light paper it is drawn in ink */
+[data-theme='light'] .brand-mark { filter: brightness(0); opacity: 0.88; }
+/* Coworker routes (components/coworking/origins-routes.tsx). Drawn and still
+   by default; once scripting is live they draw in with the scroll, each route
+   a little after the one before, and carry lights that run constantly. */
+.origins-route { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+.origins-light { stroke-dasharray: 0.07 0.93; stroke-dashoffset: 0; opacity: 0; }
+.origins-routes[data-live] .origins-route {
+  stroke-dashoffset: clamp(0, calc(1 - (var(--p) * 1.6 - var(--i) * 0.6)), 1);
+}
+.origins-routes[data-live] .origins-light {
+  opacity: clamp(0, calc(var(--p) * 1.6 - var(--i) * 0.6), 0.9);
+  /* runs constantly, each route starting at a different point of the loop */
+  animation: origins-light 3.6s linear infinite;
+  animation-delay: calc(var(--i) * -3.6s);
+}
+/* the offset runs from 0 to -1 so the light travels from the country to Athens */
+@keyframes origins-light {
+  from { stroke-dashoffset: 0.07; }
+  to { stroke-dashoffset: -0.93; }
+}
+/* each place on the coworker map breathes out a ring; Athens a larger one */
+@keyframes origins-pulse {
+  from { transform: scale(1); opacity: 0.55; }
+  to { transform: scale(3.2); opacity: 0; }
+}
+.origins-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: origins-pulse 2.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.origins-pulse-hub { animation-duration: 2.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .origins-pulse { animation: none; opacity: 0; }
+}
+/* CountUp (components/count-up.tsx): the real figure without scripting, the
+   counter from the first paint once the theme script has run */
+.count-up-live { display: none; }
+html[data-theme] .count-up-final { display: none; }
+html[data-theme] .count-up-live { display: inline; }
 /* the hero photograph drifts slowly; still under reduced motion */
 @keyframes dusk-drift {
   from { transform: scale(1.06) translate3d(0, 0, 0); }
@@ -143,7 +190,7 @@ html { scrollbar-color: var(--color-ink-3) var(--color-paper); }
 
 /* Animated shimmer for the word "Athens" in the hero */
 .athens-shimmer {
-  background: linear-gradient(90deg, var(--color-signal) 0%, var(--color-signal-soft) 25%, var(--color-signal) 50%, var(--color-signal-soft) 75%, var(--color-signal) 100%);
+  background: linear-gradient(90deg, var(--color-signal) 0%, var(--color-shimmer) 25%, var(--color-signal) 50%, var(--color-shimmer) 75%, var(--color-signal) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;

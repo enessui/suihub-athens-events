@@ -13,8 +13,11 @@
   /* signals: Sui blue (#4DA2FF) for done, on and focused; apricot for open or owed */
   --color-signal: oklch(70.5% 0.152 254); --color-signal-ink: oklch(16% 0.035 254); --color-signal-hi: oklch(78% 0.12 254);
   --color-signal-deep: oklch(48% 0.15 254); --color-signal-soft: oklch(90% 0.045 254); --color-focus: oklch(78% 0.12 254);
+  --color-shimmer: var(--color-signal-soft);
   --color-accent-2: oklch(83% 0.095 62);
   --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
+  /* the hub itself on maps: a gold mark among the blue */
+  --color-hub: oklch(82% 0.15 85);
 
   /* the hour and the bone wells */
   --color-day-ink: oklch(22% 0.022 268); --color-fog: oklch(94% 0.012 70);
@@ -31,4 +34,29 @@
   --tracking-display: -0.022em; --display-weight: 500;
 
   --radius-card: 18px; --radius-inner: 10px; --radius-pill: 999px;
+}
+
+/* Light: the same hub at first light. Applied when <html data-theme="light">,
+ * which lib/theme.ts sets from the visitor's own pick or, failing that, their
+ * device's light preference. Bone paper and slate ink; Sui blue deepened so it
+ * holds contrast as text on paper. Dark stays the default everywhere else. */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-paper: oklch(98.4% 0.004 75); --color-paper-2: oklch(96% 0.006 75); --color-paper-3: oklch(93% 0.008 75);
+  --color-ink: oklch(20% 0.018 268); --color-ink-2: oklch(36% 0.018 266); --color-ink-3: oklch(48% 0.016 264);
+  --color-rule: oklch(89% 0.008 75); --color-shade: oklch(94.5% 0.008 75);
+
+  --color-signal: oklch(55% 0.175 254); --color-signal-ink: oklch(99% 0.004 254); --color-signal-hi: oklch(47% 0.16 254);
+  --color-signal-deep: oklch(42% 0.15 254); --color-signal-soft: oklch(92% 0.04 254); --color-focus: oklch(50% 0.17 254);
+  --color-shimmer: oklch(70.5% 0.152 254);
+  --color-accent-2: oklch(56% 0.13 55);
+  --color-error: oklch(53% 0.19 27); --color-success: oklch(50% 0.13 150);
+  --color-hub: oklch(70% 0.15 80);
+
+  --color-well: oklch(92.5% 0.014 75); --color-well-ink: oklch(21% 0.016 268); --color-well-card: oklch(99.5% 0.003 75);
+
+  --glass: oklch(99% 0.004 75 / 0.74);
+  --glass-hi: inset 0 1px 0 oklch(100% 0 0 / 0.7), inset 0 0 0 1px oklch(20% 0.02 268 / 0.07);
+  --shadow-card: 0 1px 0 oklch(100% 0 0 / 0.5) inset, 0 32px 64px -32px oklch(30% 0.03 268 / 0.28);
 }
