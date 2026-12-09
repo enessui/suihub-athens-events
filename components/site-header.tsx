@@ -33,22 +33,21 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
     <>
       <header className="relative border-b border-border bg-card">
         <div className="mx-auto flex h-[4.5rem] max-w-6xl md:h-20 items-center justify-between gap-4 px-4 md:px-6">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center">
-              <Image
-                src="/suihub-wordmark.png"
-                alt="SuiHub"
-                width={620}
-                height={200}
-                priority
-                sizes="140px"
-                className="brand-mark block h-9 w-auto md:h-11"
-              />
-            </Link>
-            <span className="hidden lg:flex items-center whitespace-nowrap text-sm font-medium text-foreground leading-none">
-              Powered by <span className="text-primary ml-1">Sui</span>
+          {/* The wordmark with its line set under it */}
+          <Link href="/" className="flex flex-col items-start gap-1">
+            <Image
+              src="/suihub-wordmark.png"
+              alt="SuiHub"
+              width={620}
+              height={200}
+              priority
+              sizes="140px"
+              className="brand-mark block h-8 w-auto md:h-10"
+            />
+            <span className="whitespace-nowrap pl-0.5 text-xs font-medium leading-none text-foreground/80">
+              Powered by <span className="text-primary">Sui</span>
             </span>
-          </div>
+          </Link>
           <div className="flex items-center gap-1 md:hidden">
             <ThemeToggle className="size-11" />
             <MobileNav />
