@@ -34,7 +34,7 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
       <header className="relative border-b border-border bg-card">
         <div className="mx-auto flex h-[4.5rem] max-w-6xl md:h-20 items-center justify-between gap-4 px-4 md:px-6">
           {/* The wordmark with its line set under it */}
-          <Link href="/" className="flex flex-col items-start gap-1">
+          <Link href="/" className="flex flex-col items-center gap-1">
             <Image
               src="/suihub-wordmark.png"
               alt="SuiHub"
@@ -44,7 +44,7 @@ export async function SiteHeader({ pathname = '/' }: { pathname?: string }) {
               sizes="140px"
               className="brand-mark block h-8 w-auto md:h-10"
             />
-            <span className="whitespace-nowrap pl-0.5 text-xs font-medium leading-none text-foreground/80">
+            <span className="whitespace-nowrap text-xs font-medium leading-none text-foreground/80">
               Powered by <span className="text-primary">Sui</span>
             </span>
           </Link>
