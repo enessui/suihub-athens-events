@@ -24,25 +24,27 @@ export default async function GalleryPage() {
   return (
     <main className="min-h-svh">
       <SiteHeader pathname="/gallery" />
-      <div className="mx-auto max-w-6xl px-4 md:px-6 py-10 md:py-14">
-        <div className="rounded-2xl border border-border bg-card/70 backdrop-blur-sm px-6 py-8 md:px-10 md:py-10">
-          <Link
-            href="/events"
-            className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" />
-            Back to events
-          </Link>
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 md:px-6 md:pb-24 md:pt-16">
+        <Link
+          href="/events"
+          className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" />
+          Back to events
+        </Link>
 
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold tracking-tight">Gallery</h1>
-            <p className="mt-3 text-muted-foreground">
-              Photos from events and happenings at SuiHub Athens.
-            </p>
-          </div>
-
-          <GalleryClient images={images} isAdmin={isAdmin} />
-        </div>
+        <GalleryClient
+          images={images}
+          isAdmin={isAdmin}
+          head={
+            <>
+              <h1 className="text-[clamp(2.5rem,3.5vw+1rem,4rem)] leading-[1.03]">Gallery</h1>
+              <p className="mt-4 text-lg leading-relaxed text-(--color-ink-2)">
+                Photos from events and happenings at SuiHub Athens.
+              </p>
+            </>
+          }
+        />
       </div>
     </main>
   )

@@ -28,6 +28,8 @@ html, body { overflow-x: clip; }
 html { scrollbar-color: var(--color-ink-3) var(--color-paper); }
 ::selection { background: color-mix(in oklab, var(--color-signal) 28%, transparent); color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+:where(a, button, [role='button']):active:not(:disabled):not([aria-disabled='true']) { transform: translateY(1px); }
+:where(button, input, select, textarea):disabled, [aria-disabled='true'] { cursor: not-allowed; opacity: 0.5; }
 
 @theme inline {
   --font-heading: var(--font-display);
@@ -107,6 +109,24 @@ html { scrollbar-color: var(--color-ink-3) var(--color-paper); }
   --sidebar-accent-foreground: var(--color-ink);
   --sidebar-border: var(--color-rule);
   --sidebar-ring: var(--color-focus);
+}
+
+/* Dusk surfaces */
+.dusk-glass {
+  background: var(--glass);
+  border-radius: var(--radius-card);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  box-shadow: var(--glass-hi), var(--shadow-card);
+}
+/* the hero photograph drifts slowly; still under reduced motion */
+@keyframes dusk-drift {
+  from { transform: scale(1.06) translate3d(0, 0, 0); }
+  to { transform: scale(1.06) translate3d(-3%, -2%, 0); }
+}
+.dusk-drift { animation: dusk-drift 48s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .dusk-drift { animation: none; transform: none; }
 }
 
 @layer base {

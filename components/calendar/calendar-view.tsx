@@ -195,12 +195,12 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
       ref={sectionRef}
       className={`flex flex-col gap-6 ${isFullscreen ? 'bg-background p-6 overflow-y-auto' : ''}`}
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-balance text-3xl font-semibold tracking-tight">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-[clamp(2.5rem,3.5vw+1rem,4rem)] leading-[1.03]">
             {periodLabel}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-3 text-base text-(--color-ink-2)">
             {periodCount === 0
               ? `No events scheduled this ${isWeek ? 'week' : 'month'} yet.`
               : `${periodCount} event${periodCount === 1 ? '' : 's'} happening this ${isWeek ? 'week' : 'month'}.`}
@@ -208,48 +208,47 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
         </div>
         <div className="flex items-center gap-2">
           {/* Month / Week toggle */}
-          <div className="mr-1 flex h-9 items-stretch rounded-lg border border-border p-0.5">
-            <button
-              type="button"
-              onClick={() => setView('month')}
-              className={`flex items-center rounded-md px-3 text-sm font-medium transition-colors ${
-                view === 'month' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Month
-            </button>
-            <button
-              type="button"
-              onClick={() => setView('week')}
-              className={`flex items-center rounded-md px-3 text-sm font-medium transition-colors ${
-                view === 'week' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Week
-            </button>
+          <div role="group" aria-label="Calendar view" className="mr-2 flex h-10 items-stretch gap-4 border-b border-border">
+            {(['month', 'week'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+                className={`-mb-px flex items-center gap-2 border-b-2 text-[0.9375rem] font-medium transition-colors ${
+                  view === v ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {view === v && <span aria-hidden className="size-1.5 rounded-full bg-primary" />}
+                {v === 'month' ? 'Month' : 'Week'}
+              </button>
+            ))}
           </div>
           <Button
-            variant="outline"
-            size="icon"
+            variant="ghost"
+            size="icon-lg"
+            className="rounded-full bg-foreground/[0.06] hover:bg-foreground/10"
             aria-label={isWeek ? 'Previous week' : 'Previous month'}
             onClick={goPrev}
           >
             <ChevronLeft className="size-4" />
           </Button>
-          <Button variant="outline" onClick={goToday}>
+          <Button variant="ghost" size="lg" className="rounded-full bg-foreground/[0.06] px-4 hover:bg-foreground/10" onClick={goToday}>
             Today
           </Button>
           <Button
-            variant="outline"
-            size="icon"
+            variant="ghost"
+            size="icon-lg"
+            className="rounded-full bg-foreground/[0.06] hover:bg-foreground/10"
             aria-label={isWeek ? 'Next week' : 'Next month'}
             onClick={goNext}
           >
             <ChevronRight className="size-4" />
           </Button>
           <Button
-            variant="outline"
-            size="icon"
+            variant="ghost"
+            size="icon-lg"
+            className="rounded-full text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
             aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
             onClick={toggleFullscreen}
           >
@@ -258,17 +257,19 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-sm text-muted-foreground">Show</span>
         {EVENT_CATEGORIES.map((cat) => (
           <button
             key={cat}
             type="button"
             onClick={() => setActiveCategory(activeCategory === cat ? null : cat)}
-            className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-all ${categoryStyle(cat)} ${
+            aria-pressed={activeCategory === cat}
+            className={`inline-flex min-h-8 items-center rounded-full border px-3.5 text-[0.8125rem] font-medium transition-[opacity,box-shadow] ${categoryStyle(cat)} ${
               activeCategory && activeCategory !== cat
-                ? 'opacity-30'
+                ? 'opacity-30 hover:opacity-60'
                 : activeCategory === cat
-                  ? 'ring-2 ring-offset-1 ring-current scale-105'
+                  ? 'ring-2 ring-foreground/70 ring-offset-2 ring-offset-background'
                   : ''
             }`}
           >
@@ -279,19 +280,19 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
           <button
             type="button"
             onClick={() => setActiveCategory(null)}
-            className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex min-h-8 items-center gap-1 rounded-full px-3 text-[0.8125rem] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
             Clear filter
           </button>
         )}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card/40 backdrop-blur-sm">
-        <div className="grid grid-cols-7 border-b border-border bg-muted/40">
+      <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-(--color-paper-2)/40">
+        <div className="grid grid-cols-7 border-b border-border">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="px-2 py-2 text-center text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              className="px-2 py-3 text-center text-[0.8125rem] font-medium text-muted-foreground"
             >
               <span className="hidden sm:inline">{day}</span>
               <span className="sm:hidden">{day.charAt(0)}</span>
@@ -312,10 +313,10 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
                 className={`group border-b border-r border-border p-1.5 last:border-r-0 [&:nth-child(7n)]:border-r-0 ${
                   isWeek ? 'min-h-64 sm:min-h-96' : 'min-h-28 sm:min-h-36'
                 } ${
-                  isPast && !isWeekend ? 'bg-primary/[0.07]' : isWeekend ? 'bg-muted/50' : inMonth ? 'bg-transparent' : 'bg-muted/30'
+                  isPast && !isWeekend ? 'bg-foreground/[0.025]' : isWeekend ? 'bg-(--color-shade)/40' : inMonth ? 'bg-transparent' : 'bg-(--color-shade)/25'
                 }`}
                 style={isWeekend ? {
-                  backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(0,0,0,0.04) 6px, rgba(0,0,0,0.04) 7px)'
+                  backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 6px, color-mix(in oklab, var(--color-light) 4%, transparent) 6px, color-mix(in oklab, var(--color-light) 4%, transparent) 7px)'
                 } : undefined}
               >
                 <div className="mb-1 flex items-center justify-between">
@@ -380,7 +381,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
                           key={ev.id}
                           type="button"
                           onClick={() => setSelected(ev)}
-                          className={`truncate border px-1.5 py-0.5 text-left text-[11px] leading-tight transition-all hover:opacity-80 ${barShape} ${categoryStyle(ev.category)} ${
+                          className={`truncate border px-1.5 py-0.5 text-left text-[11px] leading-tight transition-opacity hover:opacity-80 ${barShape} ${categoryStyle(ev.category)} ${
                             activeCategory && activeCategory !== ev.category ? 'opacity-20' : ''
                           }`}
                           title={ev.title}
@@ -400,7 +401,7 @@ export function CalendarView({ events, isAdmin }: { events: EventRow[], isAdmin?
                           type="button"
                           onClick={() => setSelected(ev)}
                           title={ev.title}
-                          className={`flex w-full items-start gap-1.5 rounded px-1 py-0.5 text-left transition-all hover:bg-muted ${
+                          className={`flex w-full items-start gap-1.5 rounded px-1 py-0.5 text-left transition-[background-color,opacity] hover:bg-foreground/[0.06] ${
                             activeCategory && activeCategory !== ev.category ? 'opacity-20' : ''
                           }`}
                         >

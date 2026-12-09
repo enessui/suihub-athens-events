@@ -1,7 +1,8 @@
 'use client'
 
 import { useRef, useState, useTransition } from 'react'
-import { ImagePlus, Trash2 } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { ImagePlus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,9 +21,12 @@ import { uploadGalleryImage, deleteGalleryImage, submitVisitorPhotos, type Galle
 export function GalleryClient({
   images: initial,
   isAdmin,
+  head,
 }: {
   images: GalleryImage[]
   isAdmin: boolean
+  /** The page's title block, set beside the actions. */
+  head?: ReactNode
 }) {
   const [images, setImages] = useState(initial)
   const [uploadOpen, setUploadOpen] = useState(false)
@@ -118,24 +122,35 @@ export function GalleryClient({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Action buttons */}
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={() => setSubmitOpen(true)}>
-          <ImagePlus className="size-4" />
-          Submit your own
-        </Button>
-        {isAdmin && (
-          <Button onClick={() => setUploadOpen(true)} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+    <div className="flex flex-col gap-10">
+      {/* Title and actions */}
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">{head}</div>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setSubmitOpen(true)}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-[0.9375rem] font-semibold text-primary-foreground transition-colors hover:bg-(--color-signal-hi)"
+          >
             <ImagePlus className="size-4" />
-            Upload photos
-          </Button>
-        )}
+            Submit your own
+          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setUploadOpen(true)}
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-foreground/[0.06] px-6 text-[0.9375rem] font-semibold text-foreground transition-colors hover:bg-foreground/10"
+            >
+              <ImagePlus className="size-4" />
+              Upload photos
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Empty state */}
       {images.length === 0 && (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card py-20 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-border py-20 text-center">
           <ImagePlus className="size-8 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">No photos yet.</p>
           {isAdmin && (
@@ -149,26 +164,31 @@ export function GalleryClient({
 
       {/* Grid */}
       {images.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {images.map((img) => (
-            <div key={img.id} className="group relative aspect-square overflow-hidden rounded-xl bg-muted">
+        <div className="grid grid-flow-dense grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 md:gap-3">
+          {images.map((img, i) => (
+            <div
+              key={img.id}
+              className={`group relative aspect-square overflow-hidden rounded-[var(--radius-inner)] bg-(--color-paper-2) outline-2 -outline-offset-2 outline-transparent transition-[outline-color] hover:outline-primary ${
+                i % 9 === 0 ? 'col-span-2 row-span-2' : ''
+              }`}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={img.url}
                 alt={img.caption ?? 'Gallery photo'}
-                className="absolute inset-0 h-full w-full object-cover cursor-pointer transition-transform duration-300 group-hover:scale-105"
+                className="absolute inset-0 h-full w-full cursor-pointer object-cover"
                 onClick={() => setLightbox(img)}
               />
               {img.caption && (
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-6 opacity-0 transition-opacity group-hover:opacity-100">
-                  <p className="text-xs text-white line-clamp-2">{img.caption}</p>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-(--color-shade)/85 to-transparent px-3 pb-3 pt-8 opacity-0 transition-opacity group-hover:opacity-100">
+                  <p className="line-clamp-2 text-sm text-foreground">{img.caption}</p>
                 </div>
               )}
               {isAdmin && (
                 <button
                   type="button"
                   onClick={() => setDeleting(img)}
-                  className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-full bg-black/50 text-white opacity-0 transition-opacity hover:bg-destructive group-hover:opacity-100"
+                  className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-(--color-shade)/70 text-foreground opacity-0 transition-opacity hover:bg-destructive focus-visible:opacity-100 group-hover:opacity-100"
                   aria-label="Delete photo"
                 >
                   <Trash2 className="size-3.5" />
@@ -182,7 +202,7 @@ export function GalleryClient({
       {/* Lightbox */}
       {lightbox && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-(--color-shade)/95"
           onClick={() => setLightbox(null)}
         >
           <div className="relative" onClick={(e) => e.stopPropagation()}>
@@ -193,15 +213,17 @@ export function GalleryClient({
               className="block max-h-[90vh] max-w-[95vw] w-auto h-auto"
             />
             {lightbox.caption && (
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-6 pb-4 pt-10">
-                <p className="text-sm text-white">{lightbox.caption}</p>
+              <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-(--color-shade)/85 to-transparent px-6 pb-4 pt-10">
+                <p className="text-sm text-foreground">{lightbox.caption}</p>
               </div>
             )}
             <button
+              type="button"
+              aria-label="Close photo"
               onClick={() => setLightbox(null)}
-              className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/80"
+              className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full bg-(--color-shade)/70 text-foreground transition-colors hover:bg-(--color-shade)"
             >
-              ✕
+              <X className="size-5" />
             </button>
           </div>
         </div>

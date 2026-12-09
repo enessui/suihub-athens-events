@@ -53,14 +53,14 @@ export function OriginsMap({
     .map((country) => ({ country, arc: arcTo(country.x, country.y) }))
 
   return (
-    <section className="mt-10">
-      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+    <section className="border-t border-border py-12 md:py-16">
+      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <Globe2 className="size-5 text-primary" />
+          <h2 className="flex items-center gap-2.5 text-[clamp(1.75rem,1.5vw+1rem,2.25rem)] leading-tight">
+            <Globe2 className="size-6 text-primary" />
             {heading}
           </h2>
-          {intro && <p className="mt-1 text-sm text-muted-foreground">{intro}</p>}
+          {intro && <p className="mt-3 max-w-[56ch] text-[0.9375rem] leading-relaxed text-(--color-ink-2)">{intro}</p>}
         </div>
         {isAdmin && (
           <div className="self-start">
@@ -75,7 +75,7 @@ export function OriginsMap({
         </p>
       ) : (
         <>
-          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-(--color-paper-2)/60">
             <svg
               viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
               className="block w-full"
@@ -178,7 +178,7 @@ export function OriginsMap({
             {places.map(({ country }) => (
               <li
                 key={country.code}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1 text-sm"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-foreground/[0.06] px-3.5 text-sm"
               >
                 <span aria-hidden>{flagEmoji(country.code)}</span>
                 <span>{country.name}</span>

@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { Clock, CheckCircle, Star, MapPin, HelpCircle, Pencil, Save, X, Plus, Trash2, ChevronDown } from 'lucide-react'
+import { Pencil, Save, X, Plus, Trash2, ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { updateCoworking } from '@/app/coworking/actions'
 import { RegisterDialog } from '@/components/coworking/register-dialog'
 import type { CoworkingContent } from '@/lib/coworking'
+import { Band } from '@/components/page-hero'
 
 export function CoworkingClient({
   content: initial,
@@ -62,9 +63,9 @@ export function CoworkingClient({
   const d = editing ? draft : content
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col">
       {isAdmin && (
-        <div className="flex justify-end gap-2">
+        <div className="mb-6 flex justify-end gap-2">
           {editing ? (
             <>
               <Button variant="outline" size="sm" onClick={cancelEdit} disabled={isPending}>
@@ -83,11 +84,7 @@ export function CoworkingClient({
       )}
 
       {/* Hours */}
-      <section className="rounded-2xl border border-border bg-card/60 p-6">
-        <div className="mb-4 flex items-center gap-2 text-lg font-semibold">
-          <Clock className="size-5 text-primary" />
-          Hours
-        </div>
+      <Band title="Hours">
         {editing ? (
           <div className="flex flex-col gap-2">
             <Input value={draft.hoursWeekdays} onChange={(e) => setField('hoursWeekdays', e.target.value)} />
@@ -95,18 +92,14 @@ export function CoworkingClient({
           </div>
         ) : (
           <>
-            <p className="font-semibold">{d.hoursWeekdays}</p>
-            <p className="mt-3 rounded-lg bg-muted/50 px-4 py-3 text-sm text-muted-foreground">{d.hoursNote}</p>
+            <p className="font-heading text-[clamp(1.5rem,1.2vw+1rem,2rem)] leading-tight tabular-nums">{d.hoursWeekdays}</p>
+            <p className="mt-4 max-w-[60ch] text-[0.9375rem] leading-relaxed text-(--color-ink-2)">{d.hoursNote}</p>
           </>
         )}
-      </section>
+      </Band>
 
       {/* How to Join */}
-      <section className="rounded-2xl border border-border bg-card/60 p-6">
-        <div className="mb-4 flex items-center gap-2 text-lg font-semibold">
-          <CheckCircle className="size-5 text-primary" />
-          How to Join
-        </div>
+      <Band title="How to join">
         {editing ? (
           <div className="flex flex-col gap-2">
             <Input value={draft.joinIntro} onChange={(e) => setField('joinIntro', e.target.value)} />
@@ -114,19 +107,15 @@ export function CoworkingClient({
           </div>
         ) : (
           <>
-            <p className="text-muted-foreground">{d.joinIntro}</p>
+            <p className="max-w-[60ch] text-lg leading-relaxed text-(--color-ink-2)">{d.joinIntro}</p>
             <RegisterDialog />
-            <p className="mt-4 text-sm text-muted-foreground">{d.joinNote}</p>
+            <p className="mt-4 max-w-[60ch] text-sm text-muted-foreground">{d.joinNote}</p>
           </>
         )}
-      </section>
+      </Band>
 
       {/* Amenities */}
-      <section className="rounded-2xl border border-border bg-card/60 p-6">
-        <div className="mb-4 flex items-center gap-2 text-lg font-semibold">
-          <Star className="size-5 text-primary" />
-          What&apos;s Available
-        </div>
+      <Band title="What's available">
         {editing ? (
           <div className="flex flex-col gap-2">
             {draft.amenities.map((item, i) => (
@@ -142,36 +131,27 @@ export function CoworkingClient({
             </Button>
           </div>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="grid border-b border-border sm:grid-cols-2 sm:gap-x-10">
             {d.amenities.map((item) => (
-              <li key={item} className="flex items-center gap-2 text-muted-foreground">
-                <span className="size-1.5 rounded-full bg-primary flex-shrink-0" />
+              <li key={item} className="border-t border-border py-3.5 text-[0.9375rem] text-foreground">
                 {item}
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Band>
 
       {/* Who is this for */}
-      <section className="rounded-2xl border border-border bg-card/60 p-6">
-        <div className="mb-4 flex items-center gap-2 text-lg font-semibold">
-          <MapPin className="size-5 text-primary" />
-          Who Is This For?
-        </div>
+      <Band title="Who is this for?">
         {editing ? (
           <Input value={draft.whoIntro} onChange={(e) => setField('whoIntro', e.target.value)} />
         ) : (
-          <p className="text-muted-foreground">{d.whoIntro}</p>
+          <p className="max-w-[60ch] text-lg leading-relaxed text-(--color-ink-2)">{d.whoIntro}</p>
         )}
-      </section>
+      </Band>
 
       {/* FAQ */}
-      <section className="rounded-2xl border border-border bg-card/60 p-6">
-        <div className="mb-6 flex items-center gap-2 text-lg font-semibold">
-          <HelpCircle className="size-5 text-primary" />
-          FAQ
-        </div>
+      <Band title="FAQ">
         {editing ? (
           <div className="flex flex-col gap-4">
             {draft.faq.map((item, i) => (
@@ -188,22 +168,22 @@ export function CoworkingClient({
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="border-b border-border">
             {d.faq.map(({ q, a }) => (
               <details
                 key={q}
-                className="group rounded-lg border border-border px-4 py-3 [&_summary::-webkit-details-marker]:hidden"
+                className="group border-t border-border [&_summary::-webkit-details-marker]:hidden"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium transition-colors hover:text-primary">
                   {q}
                   <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="mt-2 text-sm text-muted-foreground">{a}</p>
+                <p className="max-w-[62ch] pb-5 text-[0.9375rem] leading-relaxed text-(--color-ink-2)">{a}</p>
               </details>
             ))}
           </div>
         )}
-      </section>
+      </Band>
     </div>
   )
 }

@@ -162,7 +162,7 @@ export function MeetingRoomBooker({
 
           {/* The day at a glance: what's taken, what's on hold, what you've picked. */}
           <div>
-            <div className="relative h-12 overflow-hidden rounded-lg border border-border bg-emerald-500/5">
+            <div className="relative h-12 overflow-hidden rounded-lg border border-border bg-(--color-success)/5">
               {pastUntil > ROOM_OPEN && (
                 <div
                   className="absolute inset-y-0 left-0 bg-muted-foreground/15"
@@ -176,8 +176,8 @@ export function MeetingRoomBooker({
                   className={cn(
                     'absolute inset-y-0 border-x',
                     b.status === 'approved'
-                      ? 'border-red-500/40 bg-red-500/15'
-                      : 'border-amber-500/50 bg-[repeating-linear-gradient(135deg,rgb(245_158_11/0.18)_0_6px,rgb(245_158_11/0.06)_6px_12px)]',
+                      ? 'border-(--color-error)/40 bg-(--color-error)/15'
+                      : 'border-(--color-accent-2)/50 bg-[repeating-linear-gradient(135deg,color-mix(in_oklab,var(--color-accent-2)_18%,transparent)_0_6px,color-mix(in_oklab,var(--color-accent-2)_6%,transparent)_6px_12px)]',
                   )}
                   style={{ left: leftPct(b.start_minute), width: widthPct(b.end_minute - b.start_minute) }}
                   title={`${formatRange(b.start_minute, b.end_minute)} · ${b.status === 'approved' ? 'Booked' : 'Awaiting approval'}`}
@@ -206,10 +206,10 @@ export function MeetingRoomBooker({
             </div>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-sm border border-red-500/40 bg-red-500/15" /> Booked
+                <span className="size-2.5 rounded-sm border border-(--color-error)/40 bg-(--color-error)/15" /> Booked
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-sm border border-amber-500/50 bg-amber-500/20" /> Awaiting approval
+                <span className="size-2.5 rounded-sm border border-(--color-accent-2)/50 bg-(--color-accent-2)/20" /> Awaiting approval
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-sm border-2 border-primary bg-primary/20" /> Your pick
@@ -273,7 +273,7 @@ export function MeetingRoomBooker({
       </div>
 
       {bookings.length > 0 && (
-        <div className="rounded-xl border border-border">
+        <div className="rounded-[var(--radius-card)] border border-border">
           <p className="border-b border-border px-4 py-2.5 text-sm font-semibold">
             Already on {formatDay(date)}
           </p>
@@ -285,7 +285,7 @@ export function MeetingRoomBooker({
                   <span
                     className={cn(
                       'ml-2 rounded-full px-2 py-0.5 text-xs font-medium',
-                      b.status === 'approved' ? 'bg-red-500/10 text-red-300' : 'bg-amber-500/15 text-amber-200',
+                      b.status === 'approved' ? 'bg-(--color-error)/10 text-(--color-error)' : 'bg-(--color-accent-2)/15 text-(--color-accent-2)',
                     )}
                   >
                     {b.status === 'approved' ? 'Booked' : 'Awaiting approval'}

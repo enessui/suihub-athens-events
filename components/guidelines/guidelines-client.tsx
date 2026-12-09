@@ -4,7 +4,6 @@ import { useState, useTransition } from 'react'
 import { Mail, MapPin, Pencil, Plus, Send, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { RichTextEditor } from './rich-text-editor'
@@ -77,17 +76,32 @@ export function GuidelinesClient({
   const d = editing ? draft : content
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Contact info */}
-      <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-        <span className="flex items-center gap-1.5"><Mail className="size-4 text-primary" />suihubathens@sui.io</span>
-        <span className="flex items-center gap-1.5"><Send className="size-4 text-primary" />@suihubeu</span>
-        <span className="flex items-center gap-1.5"><MapPin className="size-4 text-primary" />Agiou Markou 22, Athens</span>
-      </div>
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-16">
+      {/* Contents and contact, held beside the document */}
+      <aside className="min-w-0 lg:sticky lg:top-8">
+        <nav aria-label="On this page">
+          <ol className="border-b border-border max-lg:hidden">
+            {SECTIONS.map((t) => (
+              <li key={t} className="border-t border-border">
+                <a href={`#${slug(t)}`} className="block py-2.5 text-[0.9375rem] text-(--color-ink-2) transition-colors hover:text-foreground">
+                  {t}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="flex flex-col gap-2.5 text-[0.9375rem] text-(--color-ink-2) max-lg:flex-row max-lg:flex-wrap max-lg:gap-x-6 lg:mt-8">
+          <a href="mailto:suihubathens@sui.io" className="flex items-center gap-2 transition-colors hover:text-foreground"><Mail className="size-4 text-primary" />suihubathens@sui.io</a>
+          <span className="flex items-center gap-2"><Send className="size-4 text-primary" />@suihubeu</span>
+          <span className="flex items-center gap-2"><MapPin className="size-4 text-primary" />Agiou Markou 22, Athens</span>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-col">
 
       {/* Admin toolbar */}
       {isAdmin && (
-        <div className="flex items-center gap-2 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-4 py-3">
+        <div className="mb-8 flex items-center gap-2 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-4 py-3">
           <Pencil className="size-4 text-primary" />
           <span className="text-sm text-primary font-medium flex-1">Admin · you can edit this page</span>
           {editing ? (
@@ -109,23 +123,23 @@ export function GuidelinesClient({
         {editing ? (
           <RichTextEditor value={draft.purpose} onChange={(v) => set('purpose', v)} rows={3} />
         ) : (
-          <p className="text-muted-foreground leading-relaxed [&_strong]:font-bold [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: d.purpose }} />
+          <p className="max-w-[64ch] text-lg leading-relaxed text-(--color-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: d.purpose }} />
         )}
       </Section>
 
       {/* Event request process */}
       <Section title="Event request process">
-        <ol className="flex flex-col gap-3">
+        <ol className="border-b border-border">
           {d.requestSteps.map((step, i) => (
-            <li key={i} className="flex gap-3 items-start">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</span>
+            <li key={i} className="flex items-start gap-4 border-t border-border py-4">
+              <span className="w-6 shrink-0 font-heading text-lg leading-6 tabular-nums text-primary">{i + 1}</span>
               {editing ? (
                 <div className="flex flex-1 gap-2">
                   <div className="flex-1"><RichTextEditor value={draft.requestSteps[i]} onChange={(v) => setListItem('requestSteps', i, v)} rows={2} /></div>
                   <Button variant="ghost" size="icon" onClick={() => removeListItem('requestSteps', i)}><Trash2 className="size-4 text-destructive" /></Button>
                 </div>
               ) : (
-                <span className="text-muted-foreground [&_strong]:font-bold [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: step }} />
+                <span className="text-[0.9375rem] leading-relaxed text-(--color-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: step }} />
               )}
             </li>
           ))}
@@ -159,10 +173,10 @@ export function GuidelinesClient({
           <>
             <div className="flex flex-wrap gap-2">
               {d.eventTypes.map((type) => (
-                <Badge key={type} variant="outline" className="text-sm py-1 px-3">{type}</Badge>
+                <span key={type} className="inline-flex min-h-9 items-center rounded-full bg-foreground/[0.06] px-4 text-[0.9375rem]">{type}</span>
               ))}
             </div>
-            <p className="mt-3 text-sm text-muted-foreground rounded-lg border border-border bg-muted/40 px-4 py-3">
+            <p className="mt-5 max-w-[64ch] border-l-2 border-(--color-accent-2) pl-4 text-[0.9375rem] leading-relaxed text-(--color-ink-2)">
               <strong className="text-foreground">Note:</strong> {d.eventTypesNote}
             </p>
           </>
@@ -171,9 +185,9 @@ export function GuidelinesClient({
 
       {/* Space use rules */}
       <Section title="Space use rules">
-        <ul className="flex flex-col gap-3">
+        <ul className="border-b border-border">
           {d.spaceRules.map((rule, i) => (
-            <li key={i} className={`rounded-lg border border-border bg-card px-4 py-3 text-sm ${editing ? 'flex flex-col gap-2' : 'grid grid-cols-[140px_1fr] gap-3'}`}>
+            <li key={i} className={`border-t border-border py-4 text-[0.9375rem] ${editing ? 'flex flex-col gap-2' : 'grid gap-1 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] sm:gap-6'}`}>
               {editing ? (
                 <div className="flex flex-col gap-2">
                   <div className="flex gap-2 items-center">
@@ -185,7 +199,7 @@ export function GuidelinesClient({
               ) : (
                 <>
                   <span className="font-medium text-foreground">{rule.label}</span>
-                  <span className="text-muted-foreground [&_strong]:font-bold [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: rule.value }} />
+                  <span className="text-[0.9375rem] leading-relaxed text-(--color-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: rule.value }} />
                 </>
               )}
             </li>
@@ -203,19 +217,19 @@ export function GuidelinesClient({
         {editing ? (
           <div className="mb-3"><RichTextEditor value={draft.requirementsIntro} onChange={(v) => set('requirementsIntro', v)} rows={2} /></div>
         ) : (
-          <p className="mb-3 text-muted-foreground [&_strong]:font-bold [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: d.requirementsIntro }} />
+          <p className="mb-4 max-w-[64ch] text-[0.9375rem] leading-relaxed text-(--color-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: d.requirementsIntro }} />
         )}
-        <ol className="flex flex-col gap-3">
+        <ol className="border-b border-border">
           {d.requirementsSteps.map((step, i) => (
-            <li key={i} className="flex gap-3 items-start">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</span>
+            <li key={i} className="flex items-start gap-4 border-t border-border py-4">
+              <span className="w-6 shrink-0 font-heading text-lg leading-6 tabular-nums text-primary">{i + 1}</span>
               {editing ? (
                 <div className="flex flex-1 gap-2">
                   <div className="flex-1"><RichTextEditor value={draft.requirementsSteps[i]} onChange={(v) => setListItem('requirementsSteps', i, v)} rows={2} /></div>
                   <Button variant="ghost" size="icon" onClick={() => removeListItem('requirementsSteps', i)}><Trash2 className="size-4 text-destructive" /></Button>
                 </div>
               ) : (
-                <span className="text-muted-foreground [&_strong]:font-bold [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: step }} />
+                <span className="text-[0.9375rem] leading-relaxed text-(--color-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: step }} />
               )}
             </li>
           ))}
@@ -229,17 +243,17 @@ export function GuidelinesClient({
 
       {/* Co-organiser responsibilities */}
       <Section title="Co-organiser responsibilities">
-        <ol className="flex flex-col gap-3">
+        <ol className="border-b border-border">
           {d.coorganiserSteps.map((step, i) => (
-            <li key={i} className="flex gap-3 items-start">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</span>
+            <li key={i} className="flex items-start gap-4 border-t border-border py-4">
+              <span className="w-6 shrink-0 font-heading text-lg leading-6 tabular-nums text-primary">{i + 1}</span>
               {editing ? (
                 <div className="flex flex-1 gap-2">
                   <Input className="flex-1" value={draft.coorganiserSteps[i]} onChange={(e) => setListItem('coorganiserSteps', i, e.target.value)} />
                   <Button variant="ghost" size="icon" onClick={() => removeListItem('coorganiserSteps', i)}><Trash2 className="size-4 text-destructive" /></Button>
                 </div>
               ) : (
-                <span className="text-muted-foreground">{step}</span>
+                <span className="text-[0.9375rem] leading-relaxed text-(--color-ink-2)">{step}</span>
               )}
             </li>
           ))}
@@ -256,32 +270,47 @@ export function GuidelinesClient({
         {editing ? (
           <RichTextEditor value={draft.conduct} onChange={(v) => set('conduct', v)} rows={3} />
         ) : (
-          <p className="text-muted-foreground leading-relaxed [&_strong]:font-bold [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: d.conduct }} />
+          <p className="max-w-[64ch] text-lg leading-relaxed text-(--color-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground [&_em]:italic [&_u]:underline" dangerouslySetInnerHTML={{ __html: d.conduct }} />
         )}
       </Section>
 
       {/* CTA */}
-      <div className="rounded-xl border border-primary/30 bg-primary/5 px-6 py-6 text-center">
-        <h3 className="text-lg font-semibold">Ready to host an event?</h3>
-        <p className="mt-1 text-sm text-muted-foreground">Reach out and we'll get back to you as soon as possible.</p>
-        <Button
-          render={<a href="mailto:suihubathens@sui.io" />}
-          nativeButton={false}
-          size="lg"
-          className="mt-4"
+      <div className="mt-12 flex flex-col items-start gap-6 rounded-[var(--radius-card)] bg-(--color-well) p-8 text-(--color-well-ink) md:flex-row md:items-center md:justify-between md:p-10">
+        <div>
+          <h2 className="text-[clamp(1.75rem,1.5vw+1rem,2.25rem)] leading-tight">Ready to host an event?</h2>
+          <p className="mt-2 text-[0.9375rem] opacity-75">Reach out and we&apos;ll get back to you as soon as possible.</p>
+        </div>
+        <a
+          href="mailto:suihubathens@sui.io"
+          className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-(--color-well-ink) px-6 text-[0.9375rem] font-semibold text-(--color-well) transition-opacity hover:opacity-85"
         >
           <Mail className="size-4" />
           Contact us
-        </Button>
+        </a>
+      </div>
       </div>
     </div>
   )
 }
 
+const SECTIONS = [
+  'Purpose of the space',
+  'Event request process',
+  'Event types we support',
+  'Space use rules',
+  'Requirements & cost',
+  'Co-organiser responsibilities',
+  'Code of conduct',
+]
+
+function slug(title: string) {
+  return title.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+}
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+    <section id={slug(title)} className="flex scroll-mt-8 flex-col gap-5 border-t border-border py-10 first-of-type:border-t-0 first-of-type:pt-0">
+      <h2 className="text-[clamp(1.75rem,1.5vw+1rem,2.25rem)] leading-tight">{title}</h2>
       {children}
     </section>
   )

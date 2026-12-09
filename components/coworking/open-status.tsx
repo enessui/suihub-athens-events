@@ -46,7 +46,7 @@ export function OpenStatus() {
 
   if (!now) {
     return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1 text-sm text-muted-foreground">
+      <span className="inline-flex items-center gap-2 text-muted-foreground">
         Checking hours…
       </span>
     )
@@ -57,10 +57,10 @@ export function OpenStatus() {
 
   if (isOpen) {
     return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-sm font-medium text-emerald-300">
+      <span className="inline-flex items-center gap-2 font-medium text-(--color-success)">
         <span className="relative flex size-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-          <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--color-success) opacity-75 motion-reduce:animate-none" />
+          <span className="relative inline-flex size-2 rounded-full bg-(--color-success)" />
         </span>
         Open now · closes 19:00
       </span>
@@ -76,7 +76,7 @@ export function OpenStatus() {
   }
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1 text-sm font-medium text-muted-foreground">
+    <span className="inline-flex items-center gap-2 font-medium text-(--color-ink-2)">
       <span className="size-2 rounded-full bg-muted-foreground/60" />
       Closed · {label}
     </span>

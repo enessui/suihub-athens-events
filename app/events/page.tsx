@@ -23,10 +23,8 @@ export default async function EventsPage() {
   return (
     <main className="min-h-svh">
       <SiteHeader pathname="/events" />
-      <div className="mx-auto max-w-6xl px-4 md:px-6 py-8 md:py-10">
-        <div className="rounded-2xl border border-border bg-card/70 backdrop-blur-sm px-6 py-8 md:px-8 md:py-10">
-          <CalendarView events={events} isAdmin={isAdmin} />
-        </div>
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 md:px-6 md:pb-24 md:pt-16">
+        <CalendarView events={events} isAdmin={isAdmin} />
       </div>
     </main>
   )

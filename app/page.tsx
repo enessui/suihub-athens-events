@@ -32,7 +32,7 @@ export default async function AboutPage() {
       <HubEntrance />
       <SiteHeader pathname="/" />
       <AboutClient content={content} isAdmin={isAdmin} memberCount={memberCount} />
-      <div className="mx-auto max-w-6xl px-4 pb-12 md:px-6 md:pb-16">
+      <div className="mx-auto mt-24 max-w-6xl px-4 pb-16 md:mt-32 md:px-6 md:pb-24">
         <FollowOnX qr={xQr} />
       </div>
     </main>

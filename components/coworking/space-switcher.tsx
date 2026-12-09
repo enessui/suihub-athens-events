@@ -9,15 +9,13 @@ const SPACES: { id: Space; label: string; caption: string; href: string }[] = [
 ]
 
 /**
- * Choose between the two spaces. Plain links rather than client state, so each
- * tab has its own URL that can be shared and the back button works.
+ * Choose between the two spaces: a ruled pair of tabs, the current one marked
+ * with a dot. Plain links rather than client state, so each tab has its own
+ * URL that can be shared and the back button works.
  */
 export function SpaceSwitcher({ active }: { active: Space }) {
   return (
-    <nav
-      aria-label="Spaces"
-      className="mb-8 grid w-full grid-cols-2 gap-1 rounded-xl border border-border bg-muted/40 p-1 sm:w-max"
-    >
+    <nav aria-label="Spaces" className="grid w-full max-w-md grid-cols-2 border-b border-border">
       {SPACES.map((s) => {
         const current = s.id === active
         return (
@@ -27,14 +25,15 @@ export function SpaceSwitcher({ active }: { active: Space }) {
             scroll={false}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'rounded-lg px-4 py-2.5 text-left transition-colors sm:min-w-48',
-              current ? 'bg-primary text-primary-foreground shadow-sm' : 'text-foreground hover:bg-background',
+              '-mb-px border-b-2 pb-3 pr-4 text-left transition-colors',
+              current ? 'border-primary' : 'border-transparent hover:border-foreground/30',
             )}
           >
-            <span className="block text-sm font-semibold">{s.label}</span>
-            <span className={cn('block text-xs', current ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
-              {s.caption}
+            <span className={cn('flex items-center gap-2 text-base font-semibold', current ? 'text-foreground' : 'text-(--color-ink-2)')}>
+              {current && <span aria-hidden className="size-1.5 rounded-full bg-primary" />}
+              {s.label}
             </span>
+            <span className="mt-0.5 block text-sm text-muted-foreground">{s.caption}</span>
           </Link>
         )
       })}

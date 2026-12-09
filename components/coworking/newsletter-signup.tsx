@@ -33,12 +33,13 @@ export function NewsletterSignup() {
   }
 
   return (
-    <section className="mt-10 overflow-hidden rounded-2xl border border-primary/30 bg-primary/5 p-6 md:p-8">
-      <div className="flex items-center gap-2 text-lg font-semibold">
-        <Mail className="size-5 text-primary" />
+    <section className="mt-16 grid items-start gap-6 border-t border-border pt-12 md:mt-20 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-12 md:pt-16">
+      <h2 className="flex items-center gap-2.5 text-[clamp(1.75rem,1.5vw+1rem,2.25rem)] leading-tight">
+        <Mail className="size-6 text-primary" />
         Stay in the loop
-      </div>
-      <p className="mt-2 max-w-prose text-sm text-muted-foreground">
+      </h2>
+      <div className="min-w-0">
+      <p className="max-w-[56ch] text-[0.9375rem] leading-relaxed text-(--color-ink-2)">
         Get upcoming events, workshops, and what&apos;s happening at SuiHub Athens
         straight to your inbox. No noise, just the good stuff, now and then.
       </p>
@@ -56,10 +57,10 @@ export function NewsletterSignup() {
               type="email"
               required
               placeholder="you@example.com"
-              className="sm:max-w-xs"
+              className="h-12 rounded-full px-5 sm:max-w-xs"
               aria-label="Email address"
             />
-            <Button type="submit" disabled={isPending || (captchaEnabled && !captchaToken)}>
+            <Button type="submit" className="h-12 rounded-full px-6 text-[0.9375rem] font-semibold" disabled={isPending || (captchaEnabled && !captchaToken)}>
               {isPending ? 'Subscribing…' : 'Subscribe'}
             </Button>
           </div>
@@ -72,6 +73,7 @@ export function NewsletterSignup() {
           />
         </form>
       )}
+      </div>
     </section>
   )
 }

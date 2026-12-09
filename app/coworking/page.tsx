@@ -1,12 +1,14 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, UserCheck, CalendarDays, AlertTriangle, DoorOpen, MapPin } from 'lucide-react'
+import { ArrowLeft, UserCheck, CalendarDays, AlertTriangle, DoorOpen } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { CoworkingClient } from '@/components/coworking/coworking-client'
 import { OpenStatus } from '@/components/coworking/open-status'
 import { NewsletterSignup } from '@/components/coworking/newsletter-signup'
 import { OriginsMap } from '@/components/coworking/origins-map'
 import { SpaceSwitcher, type Space } from '@/components/coworking/space-switcher'
+import { PageHero, PaneRow } from '@/components/page-hero'
+import { FindUs } from '@/components/find-us'
 import { MeetingRoomBooker } from '@/components/meeting-room/meeting-room-booker'
 import { getMeetingBookings } from '@/app/meeting-room/actions'
 import { firstBookableDate, type MeetingBooking } from '@/lib/meeting-room'
@@ -80,97 +82,44 @@ export default async function CoworkingPage({ searchParams }: Props) {
   return (
     <main className="min-h-svh">
       <SiteHeader pathname="/coworking" />
-      <div className="mx-auto max-w-3xl px-4 md:px-6 py-10 md:py-14">
-        <div className="rounded-2xl border border-border bg-card/70 backdrop-blur-sm px-6 py-8 md:px-10 md:py-10">
-          <Link
-            href="/events"
-            className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" />
-            Back to events
-          </Link>
 
+      {space === 'launchpad' ? (
+        <PageHero
+          photo="/hub/cowork-meeting.jpg"
+          title="The Launchpad"
+          intro="Our private meeting room on the 3rd floor. Pick a weekday, a start time and how long you need it. An admin confirms each request."
+        >
           <SpaceSwitcher active={space} />
-
-          {space === 'launchpad' ? (
+        </PageHero>
+      ) : (
+        <PageHero
+          photo="/hub/cowork-lobby.jpg"
+          title="Coworking Lounge"
+          intro="A free, open, community-driven workspace in the heart of Athens."
+          aside={
             <>
-              <div className="mb-6">
-                <h1 className="text-4xl font-bold tracking-tight">The Launchpad</h1>
-                <p className="mt-3 text-muted-foreground">
-                  Our private meeting room on the 3rd floor. Pick a weekday, a start time and how long
-                  you need it. An admin confirms each request.
-                </p>
-              </div>
-
-              <div className="relative mb-8 aspect-[16/7] overflow-hidden rounded-xl border-2 border-primary/40 bg-muted">
-                <Image
-                  src="/hub/cowork-meeting.jpg"
-                  alt="The Launchpad meeting room"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 688px"
-                  className="object-cover"
-                />
-              </div>
-
-              <MeetingRoomBooker initialDate={bookingDate} initialBookings={bookings} isAdmin={isAdmin} />
-            </>
-          ) : (
-            <>
-              <div className="mb-6">
-                <h1 className="text-4xl font-bold tracking-tight">Coworking Lounge</h1>
-                <p className="mt-3 text-muted-foreground">
-                  A free, open, community-driven workspace in the heart of Athens.
-                </p>
-              </div>
-
-              {/* Live status + community size */}
-              <div className="mb-8 flex flex-wrap items-center gap-3">
+              <PaneRow label="Right now">
                 <OpenStatus />
-                {memberCount > 0 && (
-                  <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1 text-sm text-muted-foreground">
+              </PaneRow>
+              {memberCount > 0 && (
+                <PaneRow label="Registered">
+                  <span className="inline-flex items-center gap-2 tabular-nums">
                     <UserCheck className="size-4 text-primary" />
-                    {memberCount.toLocaleString()} registered
+                    {memberCount.toLocaleString()}
                   </span>
-                )}
-              </div>
-
-              {/* Closure notices */}
-              {upcomingClosures.length > 0 && (
-                <div className="mb-8 flex flex-col gap-2">
-                  {upcomingClosures.map((e) => (
-                    <div
-                      key={e.id}
-                      className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200"
-                    >
-                      <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                      <span>
-                        <span className="font-semibold">
-                          {new Date(e.start_time).toLocaleDateString('en-US', {
-                            weekday: 'long',
-                            month: 'long',
-                            day: 'numeric',
-                            timeZone: 'Europe/Athens',
-                          })}
-                        </span>{' '}
-                        · {e.title}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                </PaneRow>
               )}
-
-              {/* Today at SuiHub */}
               {todaysEvents.length > 0 && (
-                <div className="mb-8 rounded-xl border border-primary/30 bg-primary/5 p-4">
-                  <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
-                    <CalendarDays className="size-4" />
+                <div className="border-t border-foreground/[0.07] px-4 py-4">
+                  <p className="mb-3 flex items-center gap-2 text-[0.9375rem] text-(--color-ink-2)">
+                    <CalendarDays className="size-4 text-primary" />
                     Today at SuiHub
                   </p>
                   <ul className="flex flex-col gap-2">
                     {todaysEvents.map((e) => (
-                      <li key={e.id} className="flex items-center justify-between gap-3 text-sm">
+                      <li key={e.id} className="flex items-baseline justify-between gap-3 text-[0.9375rem]">
                         <span className="min-w-0 truncate font-medium">{e.title}</span>
-                        <span className="shrink-0 text-muted-foreground">
+                        <span className="shrink-0 tabular-nums text-muted-foreground">
                           {formatEventTime(e.start_time, null)}
                         </span>
                       </li>
@@ -178,79 +127,103 @@ export default async function CoworkingPage({ searchParams }: Props) {
                   </ul>
                 </div>
               )}
-
-              {/* Photos of the space */}
-              <div className="mb-10 grid grid-cols-3 gap-2">
-                {[
-                  { src: '/hub/cowork-bar.jpg', alt: 'The bar, builders welcome' },
-                  { src: '/hub/cowork-meeting.jpg', alt: 'The Launchpad meeting room' },
-                  { src: '/hub/cowork-lobby.jpg', alt: 'Reception and lounge' },
-                ].map((p) => (
-                  <div key={p.src} className="group relative aspect-square overflow-hidden rounded-xl border-2 border-primary/40 bg-muted">
-                    <Image
-                      src={p.src}
-                      alt={p.alt}
-                      fill
-                      sizes="(max-width: 768px) 33vw, 240px"
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <CoworkingClient content={content} isAdmin={isAdmin} />
-
-              <OriginsMap content={origins} isAdmin={isAdmin} />
-
-              {/* Need a private space? */}
-              <Link
-                href="/coworking?space=launchpad"
-                className="mt-10 flex items-center justify-between gap-3 rounded-2xl border border-border bg-card/60 p-6 transition-colors hover:border-primary/40 hover:bg-primary/5"
-              >
-                <span className="flex items-center gap-3">
-                  <DoorOpen className="size-5 shrink-0 text-primary" />
-                  <span>
-                    <span className="block font-semibold">Need a private space?</span>
-                    <span className="text-sm text-muted-foreground">
-                      Request The Launchpad, our 3rd floor meeting room, for as long as you need it.
-                    </span>
-                  </span>
-                </span>
-                <span className="shrink-0 text-sm font-semibold text-primary">Book →</span>
-              </Link>
             </>
-          )}
+          }
+        >
+          <SpaceSwitcher active={space} />
+        </PageHero>
+      )}
 
-          {/* Map */}
-          <div className="mt-10">
-            <p className="mb-3 flex items-center gap-2 text-lg font-semibold">
-              <MapPin className="size-5 text-primary" />
-              Find us
-            </p>
-            <div className="overflow-hidden rounded-2xl border border-border">
-              <iframe
-                title="SuiHub Athens location"
-                src="https://www.google.com/maps?q=SuiHub%20Athens&output=embed"
-                width="100%"
-                height="320"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="block w-full"
-              />
-            </div>
-            <a
-              href="https://maps.google.com/?q=SuiHub+Athens"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
-            >
-              <MapPin className="size-4" />
-              Open in Google Maps
-            </a>
+      <div className="mx-auto max-w-6xl px-4 pb-16 md:px-6 md:pb-24">
+        <Link
+          href="/events"
+          className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" />
+          Back to events
+        </Link>
+
+        {space === 'launchpad' ? (
+          <div className="max-w-4xl">
+            <MeetingRoomBooker initialDate={bookingDate} initialBookings={bookings} isAdmin={isAdmin} />
           </div>
+        ) : (
+          <>
+            {/* Closure notices */}
+            {upcomingClosures.length > 0 && (
+              <ul className="mb-10 border-y border-(--color-accent-2)/40">
+                {upcomingClosures.map((e) => (
+                  <li
+                    key={e.id}
+                    className="flex items-start gap-3 border-t border-(--color-accent-2)/25 py-4 text-[0.9375rem] text-(--color-accent-2) first:border-t-0"
+                  >
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                    <span>
+                      <span className="font-semibold">
+                        {new Date(e.start_time).toLocaleDateString('en-US', {
+                          weekday: 'long',
+                          month: 'long',
+                          day: 'numeric',
+                          timeZone: 'Europe/Athens',
+                        })}
+                      </span>
+                      : {e.title}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-          <NewsletterSignup />
-        </div>
+            {/* Photos of the space */}
+            <div className="mb-6 grid grid-cols-3 gap-2 md:gap-3">
+              {[
+                { src: '/hub/cowork-bar.jpg', alt: 'The bar, builders welcome' },
+                { src: '/hub/cowork-meeting.jpg', alt: 'The Launchpad meeting room' },
+                { src: '/hub/cowork-lobby.jpg', alt: 'Reception and lounge' },
+              ].map((p) => (
+                <div key={p.src} className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-inner)] bg-(--color-paper-2) md:rounded-[var(--radius-card)]">
+                  <Image
+                    src={p.src}
+                    alt={p.alt}
+                    fill
+                    sizes="(max-width: 768px) 33vw, 380px"
+                    className="object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <CoworkingClient content={content} isAdmin={isAdmin} />
+
+            <OriginsMap content={origins} isAdmin={isAdmin} />
+
+            {/* Need a private space? */}
+            <Link
+              href="/coworking?space=launchpad"
+              className="group mt-16 grid items-center gap-6 overflow-hidden rounded-[var(--radius-card)] bg-(--color-paper-2) transition-colors hover:bg-(--color-paper-3) md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+            >
+              <div className="relative aspect-[16/9] md:aspect-auto md:h-full md:min-h-56">
+                <Image src="/hub/cowork-meeting.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 460px" className="object-cover" />
+              </div>
+              <div className="px-6 pb-8 md:py-10 md:pr-10">
+                <h2 className="flex items-center gap-2.5 text-[clamp(1.75rem,1.5vw+1rem,2.25rem)] leading-tight">
+                  <DoorOpen className="size-6 shrink-0 text-primary" />
+                  Need a private space?
+                </h2>
+                <p className="mt-3 max-w-[44ch] text-[0.9375rem] leading-relaxed text-(--color-ink-2)">
+                  Request The Launchpad, our 3rd floor meeting room, for as long as you need it.
+                </p>
+                <span className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-[0.9375rem] font-semibold text-primary-foreground transition-colors group-hover:bg-(--color-signal-hi)">
+                  Book The Launchpad
+                </span>
+              </div>
+            </Link>
+          </>
+        )}
+
+        <FindUs />
+
+        <NewsletterSignup />
       </div>
 
       {/* FAQ schema for SEO */}
