@@ -36,12 +36,12 @@ const CSS = `
   }
   @keyframes tvFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1vmin); } }
   @keyframes tvGlow {
-    0%, 100% { box-shadow: 0 0 6vmin rgba(77, 162, 255, 0.25); }
-    50% { box-shadow: 0 0 12vmin rgba(77, 162, 255, 0.55); }
+    0%, 100% { box-shadow: 0 0 6vmin color-mix(in oklab, var(--color-signal) 25%, transparent); }
+    50% { box-shadow: 0 0 12vmin color-mix(in oklab, var(--color-signal) 55%, transparent); }
   }
   @keyframes tvPulse {
-    0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
-    70%, 100% { box-shadow: 0 0 0 2.6vmin rgba(52, 211, 153, 0); }
+    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 60%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 2.6vmin transparent; }
   }
   @keyframes tvShine { 0% { background-position: 200% 0; } 60%, 100% { background-position: -100% 0; } }
 
@@ -51,7 +51,7 @@ const CSS = `
   .tv-card { animation: tvFloat 6s ease-in-out infinite, tvGlow 4s ease-in-out infinite; }
   .tv-live { animation: tvPulse 2s ease-out infinite; }
   .tv-shine {
-    background: linear-gradient(100deg, #F50032 40%, #FF7A96 50%, #F50032 60%) 0 0 / 200% 100%;
+    background: linear-gradient(100deg, var(--color-signal) 40%, var(--color-signal-soft) 50%, var(--color-signal) 60%) 0 0 / 200% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent;
     animation: tvShine 6s ease-in-out infinite;
   }
@@ -65,17 +65,17 @@ export default async function HiringTvPage() {
   const qr = await qrSvg(ROLE.url)
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-[#030F1C] font-sans text-white">
+    <div className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-(--color-paper) font-sans text-(--color-ink)">
       <style>{CSS}</style>
 
       {/* Backdrop */}
-      <div aria-hidden className="tv-glow-a pointer-events-none absolute -left-[25vmin] -top-[35vmin] size-[95vmin] rounded-full bg-[#4DA2FF]/20 blur-[14vmin]" />
-      <div aria-hidden className="tv-glow-b pointer-events-none absolute -bottom-[45vmin] -right-[15vmin] size-[85vmin] rounded-full bg-[#4DA2FF]/10 blur-[14vmin]" />
+      <div aria-hidden className="tv-glow-a pointer-events-none absolute -left-[25vmin] -top-[35vmin] size-[95vmin] rounded-full bg-(--color-signal)/20 blur-[14vmin]" />
+      <div aria-hidden className="tv-glow-b pointer-events-none absolute -bottom-[45vmin] -right-[15vmin] size-[85vmin] rounded-full bg-(--color-signal)/10 blur-[14vmin]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 font-mono">
         {GLYPHS.map((g, i) => (
           <span
             key={i}
-            className="tv-glyph absolute top-full font-semibold text-[#4DA2FF]/25"
+            className="tv-glyph absolute top-full font-semibold text-(--color-signal)/25"
             style={{ left: g.left, fontSize: `${g.size}vmin`, animationDuration: `${g.duration}s`, animationDelay: `-${g.delay}s` }}
           >
             {g.text}
@@ -85,34 +85,32 @@ export default async function HiringTvPage() {
 
       <header className="relative flex shrink-0 items-center gap-[2vmin] px-[5.3vmin] py-[2.5vmin]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/SuiHub_Symbol_Cloud.png" alt="SuiHub Athens" className="h-[4.5vmin] w-auto object-contain" />
-        <div className="h-[3.5vmin] w-px bg-white/20" />
-        <p className="whitespace-nowrap text-[2.2vmin] font-semibold uppercase tracking-[0.2em] text-white/75">
-          SuiHub Athens
-        </p>
+        <img src="/suihub-wordmark.png" alt="SuiHub Athens" className="h-[4.8vmin] w-auto" />
+        <div className="h-[3.5vmin] w-px bg-(--color-rule)" />
+        <p className="whitespace-nowrap text-[2.6vmin] font-medium text-(--color-ink-2)">Athens</p>
       </header>
 
       <main className="relative grid min-h-0 flex-1 grid-cols-[1.3fr_1fr] items-center gap-[6vmin] px-[8vmin] portrait:grid-cols-1 portrait:content-center portrait:justify-items-center portrait:text-center">
         <section>
-          <h1 className="flex items-center gap-[3vmin] whitespace-nowrap text-[14vmin] font-bold leading-none tracking-tight portrait:justify-center portrait:text-[11vmin]">
-            <span className="tv-live size-[3.2vmin] shrink-0 rounded-full bg-[#34D399]" aria-hidden />
+          <h1 className="flex items-center gap-[3vmin] whitespace-nowrap font-heading text-[14vmin] leading-none tracking-[-0.03em] portrait:justify-center portrait:text-[11vmin]">
+            <span className="tv-live size-[3.2vmin] shrink-0 rounded-full bg-(--color-success)" aria-hidden />
             <span>
               We&apos;re <span className="tv-shine">hiring</span>
             </span>
           </h1>
-          <p className="mt-[4.5vmin] text-[5.4vmin] font-semibold leading-tight text-white/95">
+          <p className="mt-[4.5vmin] font-heading text-[5.4vmin] leading-tight text-(--color-ink)">
             {ROLE.title[0]}
             <br />
             {ROLE.title[1]}
           </p>
           <p className="mt-[3vmin] flex items-center gap-[2vmin] portrait:justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={ROLE.logo} alt="" className="size-[7vmin] rounded-[1.6vmin] shadow-[0_0_4vmin_rgba(244,0,52,0.35)]" />
-            <span className="text-[4vmin] font-semibold">{ROLE.company}</span>
+            <img src={ROLE.logo} alt="" className="size-[7vmin] rounded-[1.6vmin] shadow-[0_0_4vmin_color-mix(in_oklab,var(--color-signal)_35%,transparent)]" />
+            <span className="text-[4vmin] font-medium">{ROLE.company}</span>
           </p>
           <ul className="mt-[4.5vmin] flex flex-wrap gap-[1.4vmin] portrait:justify-center">
             {ROLE.tags.map((tag) => (
-              <li key={tag} className="whitespace-nowrap rounded-full bg-white/10 px-[2.2vmin] py-[1.1vmin] text-[2.3vmin] font-medium text-white/90">
+              <li key={tag} className="whitespace-nowrap rounded-full bg-(--color-paper-3) px-[2.2vmin] py-[1.1vmin] text-[2.3vmin] font-medium text-(--color-ink)">
                 {tag}
               </li>
             ))}
@@ -120,12 +118,12 @@ export default async function HiringTvPage() {
         </section>
 
         <section className="justify-self-center">
-          <div className="tv-card w-[52vmin] rounded-[4vmin] bg-white p-[3.5vmin] text-[#030F1C]">
+          <div className="tv-card w-[52vmin] rounded-[4vmin] bg-(--color-well-card) p-[3.5vmin] text-(--color-well-ink)">
             <div
               className="aspect-square w-full [&>svg]:block [&>svg]:size-full"
               dangerouslySetInnerHTML={{ __html: qr }}
             />
-            <p className="mt-[2.4vmin] text-center text-[3.4vmin] font-bold">Scan to apply</p>
+            <p className="mt-[2.4vmin] text-center font-heading text-[3.4vmin]">Scan to apply</p>
           </div>
         </section>
       </main>

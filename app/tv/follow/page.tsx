@@ -42,8 +42,8 @@ const CSS = `
   }
   @keyframes tvFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1vmin); } }
   @keyframes tvGlow {
-    0%, 100% { box-shadow: 0 0 6vmin rgba(77, 162, 255, 0.25); }
-    50% { box-shadow: 0 0 12vmin rgba(77, 162, 255, 0.55); }
+    0%, 100% { box-shadow: 0 0 6vmin color-mix(in oklab, var(--color-signal) 25%, transparent); }
+    50% { box-shadow: 0 0 12vmin color-mix(in oklab, var(--color-signal) 55%, transparent); }
   }
   @keyframes tvShine { 0% { background-position: 200% 0; } 60%, 100% { background-position: -100% 0; } }
 
@@ -53,7 +53,7 @@ const CSS = `
   .tv-particle { animation: tvRise linear infinite; }
   .tv-card { animation: tvFloat 6s ease-in-out infinite, tvGlow 4s ease-in-out infinite; }
   .tv-handle {
-    background: linear-gradient(100deg, #4DA2FF 40%, #C0E6FF 50%, #4DA2FF 60%) 0 0 / 200% 100%;
+    background: linear-gradient(100deg, var(--color-signal) 40%, var(--color-signal-soft) 50%, var(--color-signal) 60%) 0 0 / 200% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent;
     animation: tvShine 6s ease-in-out infinite;
   }
@@ -69,8 +69,8 @@ const CSS = `
     76% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; }
   }
   @keyframes tvPill {
-    0%, 70%, 97%, 100% { background: #030F1C; color: #fff; border-color: #030F1C; }
-    72%, 95% { background: #fff; color: #030F1C; border-color: #CFD9DE; }
+    0%, 70%, 97%, 100% { background: var(--color-well-ink); color: var(--color-well-card); border-color: var(--color-well-ink); }
+    72%, 95% { background: var(--color-well-card); color: var(--color-well-ink); border-color: var(--color-fog); }
   }
   @keyframes tvLabelFollow { 0%, 70%, 97%, 100% { opacity: 1; } 72%, 95% { opacity: 0; } }
   @keyframes tvLabelFollowing { 0%, 70%, 97%, 100% { opacity: 0; } 72%, 95% { opacity: 1; } }
@@ -94,20 +94,20 @@ const CSS = `
 
 /** An L-shaped corner of the scan frame. */
 function Corner({ className }: { className: string }) {
-  return <span className={`absolute size-[5vmin] border-[#4DA2FF] ${className}`} />
+  return <span className={`absolute size-[5vmin] border-(--color-signal) ${className}`} />
 }
 
 export default async function FollowOnXTvPage() {
   const qr = await qrSvg(X_URL)
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-[#030F1C] font-sans text-white">
+    <div className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-(--color-paper) font-sans text-(--color-ink)">
       <style>{CSS}</style>
 
       {/* Backdrop: drifting brand-blue glows, a breathing X, things rising */}
-      <div aria-hidden className="tv-glow-a pointer-events-none absolute -left-[25vmin] -top-[35vmin] size-[95vmin] rounded-full bg-[#4DA2FF]/20 blur-[14vmin]" />
-      <div aria-hidden className="tv-glow-b pointer-events-none absolute -bottom-[45vmin] -right-[15vmin] size-[85vmin] rounded-full bg-[#4DA2FF]/10 blur-[14vmin]" />
-      <XLogo className="tv-mark pointer-events-none absolute -right-[6vmin] top-1/2 size-[88vmin] text-white/[0.035]" />
+      <div aria-hidden className="tv-glow-a pointer-events-none absolute -left-[25vmin] -top-[35vmin] size-[95vmin] rounded-full bg-(--color-signal)/20 blur-[14vmin]" />
+      <div aria-hidden className="tv-glow-b pointer-events-none absolute -bottom-[45vmin] -right-[15vmin] size-[85vmin] rounded-full bg-(--color-signal)/10 blur-[14vmin]" />
+      <XLogo className="tv-mark pointer-events-none absolute -right-[6vmin] top-1/2 size-[88vmin] text-(--color-ink)/[0.035]" />
       <div aria-hidden className="pointer-events-none absolute inset-0">
         {PARTICLES.map((p, i) => (
           <span
@@ -117,9 +117,9 @@ export default async function FollowOnXTvPage() {
           >
             <span className="block" style={{ width: `${p.size}vmin`, height: `${p.size}vmin` }}>
               {p.x ? (
-                <XLogo className="size-full text-white/[0.12]" />
+                <XLogo className="size-full text-(--color-ink)/[0.12]" />
               ) : (
-                <span className="block size-full rounded-full bg-[#4DA2FF]/40" />
+                <span className="block size-full rounded-full bg-(--color-signal)/40" />
               )}
             </span>
           </span>
@@ -128,41 +128,39 @@ export default async function FollowOnXTvPage() {
 
       <header className="relative flex shrink-0 items-center gap-[2vmin] px-[5.3vmin] py-[2.5vmin]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/SuiHub_Symbol_Cloud.png" alt="SuiHub Athens" className="h-[4.5vmin] w-auto object-contain" />
-        <div className="h-[3.5vmin] w-px bg-white/20" />
-        <p className="whitespace-nowrap text-[2.2vmin] font-semibold uppercase tracking-[0.2em] text-white/75">
-          SuiHub Athens
-        </p>
+        <img src="/suihub-wordmark.png" alt="SuiHub Athens" className="h-[4.8vmin] w-auto" />
+        <div className="h-[3.5vmin] w-px bg-(--color-rule)" />
+        <p className="whitespace-nowrap text-[2.6vmin] font-medium text-(--color-ink-2)">Athens</p>
       </header>
 
       <main className="relative grid min-h-0 flex-1 grid-cols-[1.2fr_1fr] items-center gap-[6vmin] px-[8vmin] portrait:grid-cols-1 portrait:content-center portrait:justify-items-center portrait:text-center">
         <section>
-          <h1 className="text-[14vmin] font-bold leading-[0.95] tracking-tight">
+          <h1 className="font-heading text-[14vmin] leading-[0.95] tracking-[-0.03em]">
             Follow us
             <br />
             on X
           </h1>
-          <p className="tv-handle mt-[4vmin] inline-block text-[8vmin] font-semibold leading-none">@{X_HANDLE}</p>
+          <p className="tv-handle mt-[4vmin] inline-block font-heading text-[8vmin] leading-none">@{X_HANDLE}</p>
         </section>
 
         {/* Profile-style card around the QR code. The code itself never moves
             relative to the card, so it stays easy to scan. */}
         <section className="justify-self-center">
-          <div className="tv-card w-[60vmin] rounded-[4vmin] bg-white p-[3.5vmin] text-[#030F1C]">
+          <div className="tv-card w-[60vmin] rounded-[4vmin] bg-(--color-well-card) p-[3.5vmin] text-(--color-well-ink)">
             <div className="flex items-center gap-[2vmin]">
-              <div className="flex size-[9vmin] shrink-0 items-center justify-center rounded-full bg-[#030F1C]">
+              <div className="flex size-[9vmin] shrink-0 items-center justify-center rounded-full bg-(--color-paper)">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/SuiHub_Symbol_Cloud.png" alt="" className="w-[62%] object-contain" />
               </div>
               <div className="min-w-0 flex-1 text-left">
                 <p className="truncate text-[2.9vmin] font-bold leading-tight">SuiHub Athens</p>
-                <p className="truncate text-[2.4vmin] text-[#536471]">@{X_HANDLE}</p>
+                <p className="truncate text-[2.4vmin] text-(--color-well-ink)/60">@{X_HANDLE}</p>
               </div>
               <span className="tv-pill relative grid shrink-0 place-items-center overflow-hidden rounded-full border-[0.25vmin] px-[2vmin] py-[1.1vmin] text-[2.2vmin] font-bold">
                 {/* Both labels share one grid cell, so the pill is sized for the longer one. */}
                 <span className="tv-label-follow col-start-1 row-start-1">Follow</span>
                 <span className="tv-label-following col-start-1 row-start-1 opacity-0">Following</span>
-                <span className="tv-tap absolute left-1/2 top-1/2 size-[6vmin] rounded-full bg-[#4DA2FF]" />
+                <span className="tv-tap absolute left-1/2 top-1/2 size-[6vmin] rounded-full bg-(--color-signal)" />
               </span>
             </div>
 

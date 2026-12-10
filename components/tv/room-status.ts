@@ -15,11 +15,17 @@ export type RoomSlot = {
   status: 'pending' | 'approved'
 }
 
+/** Dusk tokens (the TV screens pin the dark set, see app/tv/layout.tsx). */
 export const COLORS = {
-  available: '#34D399',
-  inUse: '#F87171',
-  reserved: '#FBBF24',
-  neutral: '#94A3B8',
+  available: 'var(--color-success)',
+  inUse: 'var(--color-error)',
+  reserved: 'var(--color-accent-2)',
+  neutral: 'var(--color-ink-3)',
+}
+
+/** A status colour at a given strength, for fills and borders. */
+export function tint(color: string, pct: number): string {
+  return `color-mix(in oklab, ${color} ${pct}%, transparent)`
 }
 
 export type Status = { label: string; detail: string; color: string }

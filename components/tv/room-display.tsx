@@ -11,7 +11,7 @@ import {
   formatRange,
   isWeekend,
 } from '@/lib/meeting-room'
-import { COLORS, roomStatus, type RoomSlot } from '@/components/tv/room-status'
+import { COLORS, roomStatus, tint, type RoomSlot } from '@/components/tv/room-status'
 
 export type { RoomSlot }
 
@@ -85,20 +85,20 @@ export function RoomDisplay({
   const upcoming = days.filter((d) => d > now.date).slice(0, 4)
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-[#030F1C] font-sans text-white">
+    <div className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-(--color-paper) font-sans text-(--color-ink)">
       {/* Top bar */}
       <header className="flex shrink-0 items-center justify-between px-[5.33vmin] py-[2.5vmin]">
         <div className="flex items-center gap-[2.13vmin]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/SuiHub_Symbol_Cloud.png" alt="SuiHub Athens" className="h-[4.5vmin] w-auto object-contain" />
-          <div className="h-[3.5vmin] w-px bg-white/20" />
-          <p className="whitespace-nowrap text-[2.2vmin] font-semibold uppercase tracking-[0.2em] text-white/75">
-            The Launchpad · 3rd floor
+          <img src="/suihub-wordmark.png" alt="SuiHub Athens" className="h-[4.8vmin] w-auto" />
+          <div className="h-[3.5vmin] w-px bg-(--color-rule)" />
+          <p className="whitespace-nowrap text-[2.6vmin] font-medium text-(--color-ink-2)">
+            The Launchpad, 3rd floor
           </p>
         </div>
         <div className="flex items-baseline gap-[2.67vmin]">
-          <p className="whitespace-nowrap text-[2.4vmin] text-white/60">{formatDay(now.date)}</p>
-          <p className="text-[4vmin] font-semibold tabular-nums">{formatMinute(now.minute)}</p>
+          <p className="whitespace-nowrap text-[2.4vmin] text-(--color-ink-3)">{formatDay(now.date)}</p>
+          <p className="font-heading text-[4.4vmin] tabular-nums">{formatMinute(now.minute)}</p>
         </div>
       </header>
 
@@ -106,30 +106,28 @@ export function RoomDisplay({
         {/* Status */}
         <section
           className="flex min-h-0 flex-col justify-between gap-[4vmin] rounded-[2.5vmin] border-2 p-[4vmin] portrait:min-h-[40vmin]"
-          style={{ borderColor: `${status.color}66`, backgroundColor: `${status.color}14` }}
+          style={{ borderColor: tint(status.color, 40), backgroundColor: tint(status.color, 8) }}
         >
           <div>
             <div className="flex items-center gap-[2.67vmin]">
               <span
                 className="size-[4vmin] shrink-0 rounded-full"
-                style={{ backgroundColor: status.color, boxShadow: `0 0 4vmin ${status.color}99` }}
+                style={{ backgroundColor: status.color, boxShadow: `0 0 4vmin ${tint(status.color, 60)}` }}
               />
               <h1
-                className={`${status.label.length > 10 ? 'text-[7vmin]' : 'text-[10vmin]'} font-bold leading-none tracking-tight`}
+                className={`${status.label.length > 10 ? 'text-[7vmin]' : 'text-[10vmin]'} font-heading leading-none tracking-[-0.025em]`}
                 style={{ color: status.color }}
               >
                 {status.label}
               </h1>
             </div>
-            <p className="mt-[3vmin] text-[4.2vmin] font-medium text-white/90">{status.detail}</p>
+            <p className="mt-[3vmin] text-[4.2vmin] text-(--color-ink)">{status.detail}</p>
           </div>
 
           {openToday && today && (
             <div>
-              <p className="mb-[1.5vmin] text-[2vmin] font-semibold uppercase tracking-[0.15em] text-white/50">
-                Today
-              </p>
-              <div className="relative h-[7vmin] overflow-hidden rounded-[1.2vmin] bg-white/[0.06]">
+              <p className="mb-[1.5vmin] text-[2.4vmin] text-(--color-ink-3)">Today</p>
+              <div className="relative h-[7vmin] overflow-hidden rounded-[1.2vmin] bg-(--color-paper-3)">
                 {today.map((b) => (
                   <div
                     key={b.id}
@@ -137,20 +135,20 @@ export function RoomDisplay({
                     style={{
                       left: leftPct(b.start),
                       width: widthPct(b.end - b.start),
-                      backgroundColor: b.status === 'approved' ? `${COLORS.inUse}cc` : `${COLORS.reserved}99`,
-                      borderLeft: '2px solid #030F1C',
-                      borderRight: '2px solid #030F1C',
+                      backgroundColor: b.status === 'approved' ? tint(COLORS.inUse, 80) : tint(COLORS.reserved, 60),
+                      borderLeft: '2px solid var(--color-paper)',
+                      borderRight: '2px solid var(--color-paper)',
                     }}
                   />
                 ))}
                 {showNowLine && (
                   <div
-                    className="absolute inset-y-0 w-[0.62vmin] bg-white shadow-[0_0_1.5vh_white]"
+                    className="absolute inset-y-0 w-[0.62vmin] bg-(--color-ink) shadow-[0_0_1.5vh_var(--color-ink)]"
                     style={{ left: leftPct(now.minute) }}
                   />
                 )}
               </div>
-              <div className="relative mt-[1vmin] h-[2.6vmin] text-[2vmin] tabular-nums text-white/50">
+              <div className="relative mt-[1vmin] h-[2.6vmin] text-[2vmin] tabular-nums text-(--color-ink-3)">
                 {Array.from({ length: SPAN / 60 + 1 }, (_, i) => ROOM_OPEN + i * 60).map((m, i, all) => (
                   <span
                     key={m}
@@ -168,19 +166,17 @@ export function RoomDisplay({
         {/* Schedule */}
         <section className="flex min-h-0 flex-col gap-[3.5vmin] overflow-hidden">
           <div>
-            <h2 className="mb-[1.5vmin] text-[2.2vmin] font-semibold uppercase tracking-[0.15em] text-white/50">
-              Booked today
-            </h2>
+            <h2 className="mb-[1.5vmin] font-heading text-[3.4vmin]">Booked today</h2>
             {!openToday ? (
-              <p className="text-[3vmin] text-white/50">Closed today</p>
+              <p className="text-[3vmin] text-(--color-ink-3)">Closed today</p>
             ) : !today ? (
-              <p className="text-[3vmin] text-white/50">Couldn&apos;t load bookings</p>
+              <p className="text-[3vmin] text-(--color-ink-3)">Couldn&apos;t load bookings</p>
             ) : today.length === 0 ? (
-              <p className="text-[3vmin] text-[#34D399]">Nothing booked. Free all day.</p>
+              <p className="text-[3vmin] text-(--color-success)">Nothing booked. Free all day.</p>
             ) : (
               <ul className="flex flex-col gap-[1vmin]">
                 {finished.length > 0 && (
-                  <li className="text-[2.2vmin] text-white/40">
+                  <li className="text-[2.2vmin] text-(--color-ink-3)">
                     {finished.length} earlier {finished.length === 1 ? 'booking' : 'bookings'} finished
                   </li>
                 )}
@@ -190,9 +186,9 @@ export function RoomDisplay({
                   return (
                     <li
                       key={b.id}
-                      className={`flex items-center justify-between rounded-[1.2vmin] px-[2.13vmin] py-[1.3vmin] ${current ? 'bg-white/10' : 'bg-white/[0.04]'}`}
+                      className={`flex items-center justify-between rounded-[1.2vmin] px-[2.13vmin] py-[1.3vmin] ${current ? 'bg-(--color-paper-3)' : 'bg-(--color-paper-2)'}`}
                     >
-                      <span className="text-[3.6vmin] font-semibold tabular-nums">{formatRange(b.start, b.end)}</span>
+                      <span className="font-heading text-[3.6vmin] tabular-nums">{formatRange(b.start, b.end)}</span>
                       <span className="flex items-center gap-[1.07vmin] text-[2.2vmin] font-medium" style={{ color }}>
                         <span className="size-[1.4vmin] rounded-full" style={{ backgroundColor: color }} />
                         {current ? 'Now' : b.status === 'approved' ? 'Booked' : 'Awaiting approval'}
@@ -206,24 +202,22 @@ export function RoomDisplay({
 
           {schedule && upcoming.length > 0 && (
             <div className="min-h-0">
-              <h2 className="mb-[1.5vmin] text-[2.2vmin] font-semibold uppercase tracking-[0.15em] text-white/50">
-                Coming up
-              </h2>
+              <h2 className="mb-[1.5vmin] font-heading text-[3.4vmin]">Coming up</h2>
               <ul className="flex flex-col gap-[1.2vmin]">
                 {upcoming.map((d) => {
                   const slots = schedule.filter((b) => b.date === d)
                   return (
                     <li key={d} className="flex items-baseline gap-[2.13vmin] text-[2.6vmin]">
-                      <span className="w-[14.22vmin] shrink-0 font-semibold text-white/85">{shortDay(d)}</span>
+                      <span className="w-[18vmin] shrink-0 whitespace-nowrap font-medium text-(--color-ink)">{shortDay(d)}</span>
                       {slots.length === 0 ? (
-                        <span className="text-white/40">Free all day</span>
+                        <span className="text-(--color-ink-3)">Free all day</span>
                       ) : (
-                        <span className="min-w-0 truncate tabular-nums text-white/75">
+                        <span className="min-w-0 truncate tabular-nums text-(--color-ink-2)">
                           {slots
                             .slice(0, 2)
                             .map((b) => formatRange(b.start, b.end))
                             .join('   ')}
-                          {slots.length > 2 && <span className="text-white/45">{`   +${slots.length - 2} more`}</span>}
+                          {slots.length > 2 && <span className="text-(--color-ink-3)">{`   +${slots.length - 2} more`}</span>}
                         </span>
                       )}
                     </li>
@@ -236,24 +230,24 @@ export function RoomDisplay({
       </main>
 
       {/* Footer */}
-      <footer className="flex shrink-0 items-center justify-between gap-[3.56vmin] border-t border-white/10 px-[5.33vmin] py-[2vmin]">
+      <footer className="flex shrink-0 items-center justify-between gap-[3.56vmin] border-t border-(--color-rule) px-[5.33vmin] py-[2vmin]">
         <div className="flex items-center gap-[2.67vmin]">
           {qr && (
             <div
-              className="size-[11vmin] shrink-0 rounded-[1vmin] bg-white p-[0.6vmin] [&>svg]:size-full"
+              className="size-[11vmin] shrink-0 rounded-[1vmin] bg-(--color-well-card) p-[0.6vmin] [&>svg]:size-full"
               dangerouslySetInnerHTML={{ __html: qr }}
             />
           )}
           <div>
-            <p className="text-[3vmin] font-semibold">Need the room? Scan to book.</p>
-            <p className="text-[2.1vmin] text-white/55">
+            <p className="font-heading text-[3.2vmin]">Need the room? Scan to book.</p>
+            <p className="text-[2.1vmin] text-(--color-ink-2)">
               Pick a time and length. The SuiHub team confirms every request.
             </p>
           </div>
         </div>
         {stale && receivedAt !== null && (
-          <p className="flex items-center gap-[1.07vmin] text-[1.9vmin] text-amber-300/90">
-            <span className="size-[1.2vmin] rounded-full bg-amber-300" />
+          <p className="flex items-center gap-[1.07vmin] text-[1.9vmin] text-(--color-accent-2)">
+            <span className="size-[1.2vmin] rounded-full bg-(--color-accent-2)" />
             Not updated since{' '}
             {new Date(receivedAt).toLocaleTimeString('en-GB', {
               hour: '2-digit',

@@ -2,7 +2,10 @@
  * Dusk's periwinkle. Three Dusk names collide with shadcn's @theme names and
  * are renamed here: --color-accent* → --color-signal*, --color-muted →
  * --color-ink-3, --color-card → --color-well-card. */
-:root {
+/* [data-theme='dark'] (the TV screens' wrapper, app/tv/layout.tsx)
+ * re-declares the dark set so the lounge screens stay dark even on a TV
+ * whose browser prefers light. */
+:root, [data-theme='dark'] {
   color-scheme: dark;
 
   /* slate */
