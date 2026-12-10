@@ -124,6 +124,61 @@ html { scrollbar-color: var(--color-ink-3) var(--color-paper); }
   backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
   box-shadow: var(--glass-hi), var(--shadow-card);
 }
+/* Liquid glass controls (components/glass-link.tsx). A frosted pill that
+   bends the colour behind it, lit along its top rim, with a soft highlight
+   that follows the pointer; it lifts on hover and squashes when pressed. */
+.liquid-glass {
+  --lg-x: 50%;
+  --lg-y: 0%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--color-ink);
+  background: color-mix(in oklab, var(--glass) 55%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.08);
+  backdrop-filter: blur(14px) saturate(1.9) brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 var(--lg-rim),
+    inset 0 -1px 1px var(--lg-edge),
+    inset 0 0 0 1px color-mix(in oklab, var(--color-light) 12%, transparent),
+    0 10px 28px -12px var(--lg-drop);
+  transition: transform 320ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+/* the highlight, carried by the pointer */
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(90% 160% at var(--lg-x) var(--lg-y), color-mix(in oklab, var(--color-light) 30%, transparent), transparent 60%);
+  opacity: 0.55;
+  transition: opacity 220ms ease-out;
+}
+/* the curve of the glass: light caught at the top and again at the bottom */
+.liquid-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--color-light) 16%, transparent) 0%, transparent 38%, transparent 72%, color-mix(in oklab, var(--color-light) 9%, transparent) 100%);
+}
+.liquid-glass:hover { transform: translateY(-1px) scale(1.03); }
+.liquid-glass:hover::before { opacity: 1; }
+.liquid-glass:active { transform: scale(0.97, 0.94); transition-duration: 120ms; }
+.liquid-glass:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+/* tinted: the same glass filled with Sui blue */
+.liquid-glass-tinted {
+  color: var(--color-signal-ink);
+  background: color-mix(in oklab, var(--color-signal) 78%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass, .liquid-glass::before { transition: none; }
+  .liquid-glass:hover, .liquid-glass:active { transform: none; }
+}
 /* embedded maps are darkened into the slate; left as they are in light */
 :root:not([data-theme='light']) .dusk-map { filter: invert(0.9) hue-rotate(180deg) saturate(0.55) brightness(0.9); }
 /* the SuiHub mark is a white PNG; on light paper it is drawn in ink */

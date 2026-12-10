@@ -13,14 +13,10 @@ import { Textarea } from '@/components/ui/textarea'
 import { AnimatedTimeline } from '@/components/animated-timeline'
 import { CountUp } from '@/components/count-up'
 import { YouTubeFacade } from '@/components/youtube-facade'
+import { GlassLink } from '@/components/glass-link'
 import { updateAbout } from '@/app/about/actions'
 import { youtubeEmbed, type AboutContent } from '@/lib/about'
 
-// Dusk controls: one Sui blue pill and a ghost pill beside it.
-const PILL =
-  'inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-[0.9375rem] font-semibold transition-[color,background-color,transform] active:translate-y-px aria-disabled:pointer-events-none aria-disabled:opacity-50'
-const PILL_PRIMARY = `${PILL} bg-primary text-primary-foreground shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-light)_35%,transparent)] hover:bg-(--color-signal-hi)`
-const PILL_GHOST = `${PILL} bg-foreground/[0.06] text-foreground hover:bg-foreground/10`
 
 // Render the hero title with the word "Athens" given an animated shimmer.
 function renderHeroTitle(title: string) {
@@ -122,14 +118,14 @@ export function AboutClient({
               </>
             )}
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/events" className={PILL_PRIMARY}>
+              <GlassLink href="/events" tint="tinted">
                 <CalendarDays className="size-4" />
                 See what&apos;s on
-              </Link>
-              <Link href="/coworking" className={PILL_GHOST}>
+              </GlassLink>
+              <GlassLink href="/coworking">
                 Visit the space
                 <ArrowRight className="size-4" />
-              </Link>
+              </GlassLink>
             </div>
           </div>
 
@@ -234,13 +230,13 @@ export function AboutClient({
               <p className="mt-3 text-[0.9375rem] leading-relaxed text-(--color-ink-2)">{d.locationIntro}</p>
             )}
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/coworking" className={PILL_PRIMARY}>
+              <GlassLink href="/coworking" tint="tinted">
                 Plan your visit
-              </Link>
-              <a href="https://maps.google.com/?q=SuiHub+Athens" target="_blank" rel="noopener noreferrer" className={PILL_GHOST}>
+              </GlassLink>
+              <GlassLink href="https://maps.google.com/?q=SuiHub+Athens" external>
                 <MapPin className="size-4" />
                 Google Maps
-              </a>
+              </GlassLink>
             </div>
           </div>
         </div>

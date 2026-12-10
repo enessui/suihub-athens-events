@@ -29,6 +29,8 @@
   /* glass */
   --glass: oklch(22% 0.018 268 / 0.58); --glass-blur: 22px;
   --glass-hi: inset 0 1px 0 oklch(100% 0 0 / 0.10), inset 0 0 0 1px oklch(100% 0 0 / 0.06);
+  /* liquid glass controls: the lit top rim, the darker lower rim, the drop */
+  --lg-rim: oklch(100% 0 0 / 0.38); --lg-edge: oklch(8% 0.02 268 / 0.35); --lg-drop: oklch(8% 0.02 268 / 0.55);
   --shadow-card: 0 1px 0 oklch(100% 0 0 / 0.06) inset, 0 40px 80px -32px oklch(8% 0.02 268 / 0.7);
 
   /* type */
@@ -61,5 +63,6 @@
 
   --glass: oklch(99% 0.004 75 / 0.74);
   --glass-hi: inset 0 1px 0 oklch(100% 0 0 / 0.7), inset 0 0 0 1px oklch(20% 0.02 268 / 0.07);
+  --lg-rim: oklch(100% 0 0 / 0.9); --lg-edge: oklch(30% 0.03 268 / 0.12); --lg-drop: oklch(30% 0.03 268 / 0.22);
   --shadow-card: 0 1px 0 oklch(100% 0 0 / 0.5) inset, 0 32px 64px -32px oklch(30% 0.03 268 / 0.28);
 }
